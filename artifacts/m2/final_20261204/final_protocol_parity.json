@@ -1,0 +1,31 @@
+{
+  "check": "proto_parity",
+  "passed": 23,
+  "total": 23,
+  "verdict": true,
+  "gates": [
+    { "id": "H1", "what": "flipper/applications_user/pc_monitor/proto.h: magic + version", "pass": true, "detail": "header F750 v1, rust F750 v1" },
+    { "id": "H2", "what": "flipper/applications_user/pc_monitor/proto.h: envelope sizes", "pass": true, "detail": "header hdr=6 crc=1, rust hdr=6 crc=1" },
+    { "id": "H3", "what": "flipper/applications_user/pc_monitor/proto.h: max payload", "pass": true, "detail": "header 64, rust 64" },
+    { "id": "H4", "what": "flipper/applications_user/pc_monitor/proto.h: TELEM field table (19)", "pass": true, "detail": "19 fields identical, offsets and sizes match" },
+    { "id": "H5", "what": "flipper/applications_user/pc_monitor/proto.h: TELEM payload length", "pass": true, "detail": "header table sums to 36, rust constant 36" },
+    { "id": "H6", "what": "flipper/applications_user/pc_monitor/proto.h: STATIC payload length", "pass": true, "detail": "header 44, rust 44" },
+    { "id": "H7", "what": "flipper/applications_user/pc_monitor/proto.h: message types", "pass": true, "detail": "" },
+    { "id": "H8", "what": "flipper/applications_user/pc_monitor/proto.h: frozen SRC_FLAG bits", "pass": true, "detail": "" },
+    { "id": "H9", "what": "flipper/applications_user/pc_monitor/proto.h: _Static_assert literals (4 found)", "pass": true, "detail": "" },
+    { "id": "H1", "what": "flipper/applications_user/cdc_probe/proto.h: magic + version", "pass": true, "detail": "header F750 v1, rust F750 v1" },
+    { "id": "H2", "what": "flipper/applications_user/cdc_probe/proto.h: envelope sizes", "pass": true, "detail": "header hdr=6 crc=1, rust hdr=6 crc=1" },
+    { "id": "H3", "what": "flipper/applications_user/cdc_probe/proto.h: max payload", "pass": true, "detail": "header 64, rust 64" },
+    { "id": "H4", "what": "flipper/applications_user/cdc_probe/proto.h: TELEM field table (19)", "pass": true, "detail": "19 fields identical, offsets and sizes match" },
+    { "id": "H5", "what": "flipper/applications_user/cdc_probe/proto.h: TELEM payload length", "pass": true, "detail": "header table sums to 36, rust constant 36" },
+    { "id": "H6", "what": "flipper/applications_user/cdc_probe/proto.h: STATIC payload length", "pass": true, "detail": "header 44, rust 44" },
+    { "id": "H7", "what": "flipper/applications_user/cdc_probe/proto.h: message types", "pass": true, "detail": "" },
+    { "id": "H8", "what": "flipper/applications_user/cdc_probe/proto.h: frozen SRC_FLAG bits", "pass": true, "detail": "" },
+    { "id": "H9", "what": "flipper/applications_user/cdc_probe/proto.h: _Static_assert literals (4 found)", "pass": true, "detail": "" },
+    { "id": "H10", "what": "proto.h copies byte-identical", "pass": true, "detail": "flipper/applications_user/pc_monitor/proto.h == flipper/applications_user/cdc_probe/proto.h" },
+    { "id": "M2a", "what": "protocol.json src_flags_m2 bits 8..13 and macro names", "pass": true, "detail": "spec bits [(8, 'SRC_M2_CPU_PRESENT'), (9, 'SRC_M2_RAM_PRESENT'), (10, 'SRC_M2_GPU_PRESENT'), (11, 'SRC_M2_VRAM_PRESENT'), (12, 'SRC_M2_GPU_ADLX'), (13, 'SRC_M2_VRAM_ADLX')], width_bits Some(16)" },
+    { "id": "M2b", "what": "protocol.json src_flags_m2 declares a 16-bit field", "pass": true, "detail": "width_bits Some(16)" },
+    { "id": "M2c", "what": "proto.rs src_m2 constants equal the spec bits", "pass": true, "detail": "rust ALL 0x3f00, spec mask 0x3f00" },
+    { "id": "M2d", "what": "frozen proto.h copies do not define any SRC_M2_ macro", "pass": true, "detail": "headers untouched by the extension" }
+  ]
+}

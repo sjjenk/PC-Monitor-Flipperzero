@@ -195,7 +195,7 @@
       "sha256": "b737907523a934864a9028490a833a8900e202bfac4d75aa20c9c5a4c21536e1"
     }
   },
-  "generated_utc": "2026-12-04T03:43:33Z",
+  "generated_utc": "2026-12-04T05:56:42Z",
   "git": "not a git work tree - hashes are the only change detector",
   "harness_framing_constants": {
     "hdr_len": 6,
@@ -337,11 +337,11 @@
       "sha256": "32473912068c9ad622463f1d1db40f47ef92a333fd8f8d1149a37755f85563ed"
     },
     "flipper/applications_user/pc_monitor/pc_monitor.c": {
-      "bytes": 78555,
+      "bytes": 81168,
       "exists": true,
-      "mtime_utc": "2026-12-03T17:30:45Z",
+      "mtime_utc": "2026-12-04T03:44:29Z",
       "role": "firmware under M2 change (expected to move)",
-      "sha256": "cd1894dfc710d873b4914f81179dd1280375977844e6b3b52b8c816d48768687"
+      "sha256": "99da63c067682353e2be151e6719b659a6f4f6df65e47c8cfda9ff77e53678b1"
     },
     "flipper/applications_user/pc_monitor/proto.h": {
       "bytes": 4608,

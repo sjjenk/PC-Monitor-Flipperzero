@@ -1,0 +1,18 @@
+{
+  "mode": "live",
+  "generated_utc": "2026-12-04T04:37:57.780811+00:00",
+  "checks": [
+    {
+      "name": "C6 (real host path) GPU disabled at the companion: device shows -- while the other three are live",
+      "ok": true,
+      "detail": "13/13 live captures have gpu unavailable and ['cpu', 'ram', 'vram'] available; GPU text in them: ['--']"
+    },
+    {
+      "name": "C6b host never marked gpu present and never sent a fabricated value",
+      "ok": true,
+      "detail": "30 TX frames, 0 with the gpu presence bit set"
+    }
+  ],
+  "passed": 2,
+  "total": 2
+}

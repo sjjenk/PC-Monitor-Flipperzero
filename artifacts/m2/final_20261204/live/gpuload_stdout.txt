@@ -1,0 +1,16 @@
+pid=9616 seconds=14 batch=4
+D3D11CreateDevice hr=0x00000000 featureLevel=0xB000
+t=1.0s batches=699 lastBatchMs=1.4
+t=2.0s batches=1421 lastBatchMs=1.3
+t=3.0s batches=2165 lastBatchMs=1.4
+t=4.0s batches=2922 lastBatchMs=1.3
+t=5.0s batches=3658 lastBatchMs=1.4
+t=6.0s batches=4416 lastBatchMs=1.3
+t=7.0s batches=5174 lastBatchMs=1.3
+t=8.0s batches=5930 lastBatchMs=1.3
+t=9.0s batches=6682 lastBatchMs=1.3
+t=10.0s batches=7438 lastBatchMs=1.3
+t=11.0s batches=8197 lastBatchMs=1.3
+t=12.0s batches=8953 lastBatchMs=1.3
+t=13.0s batches=9687 lastBatchMs=1.4
+done batches=10438 wall=14.00s gpu-wait=13.95s

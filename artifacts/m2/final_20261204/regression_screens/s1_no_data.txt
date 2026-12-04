@@ -1,0 +1,464 @@
+# s1_no_data  view=1 style=3 dump=155 rows=64 msb-first  thread=GuiSrv wmark=924
+# marker state: {'cpu': (0, 1000), 'ram': (0, 12698), 'gpu': (0, 375), 'vram': (0, 6349), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 0}
+................................................................................................................................
+................................................................................................................................
+................................................................................................................................
+..#####....####.....##.....##...###...##...##.##.######...###...#####...........................................................
+..##..##..##..##....###...###..##.##..###..##.##...##....##.##..##..##............................................####...###....
+..##..##.##....#....###...###.##...##.###..##.##...##...##...##.##..##............................................#...#.#...#...
+..##..##.##.........####.####.##...##.##.#.##.##...##...##...##.##..##................................###...##....#...#.#.......
+..#####..##.........##.#.#.##.##...##.##.#.##.##...##...##...##.#####.................................#..#.#..#...####..#.......
+..##.....##....#....##.###.##.##...##.##..###.##...##...##...##.##..##................................#..#.#..#...#.....#.......
+..##......##..##....##..#..##..##.##..##..###.##...##....##.##..##..##................................#..#.#..#...#.....#...#...
+..##.......####.....##..#..##...###...##...##.##...##.....###...##..##................................#..#..##....#......###....
+................................................................................................................................
+................................................................................................................................
+################################################################################################################################
+................................................................................................................................
+.....................###..####..#...#..........................#....................####...###..#.....#.........................
+....................#...#.#...#.#...#..........................#....................#...#.#...#.##...##.........................
+..........#.........#.....#...#.#...#..........................#..........#.........#...#.#...#.#.#.#.#.........................
+.......#.#.#.#......#.....####..#...#..........................#.......#.#.#.#......####..#####.#..#..#.........................
+....................#.....#.....#...#..........................#....................#.#...#...#.#.....#.........................
+......#.......#.....#...#.#.....#...#..........................#......#.......#.....#..#..#...#.#.....#.........................
+....#...........#....###..#......###...........................#....#...........#...#...#.#...#.#.....#.........................
+...............................................................#................................................................
+....#...........#..............................................#....#...........#...............................................
+...#.............#.............................................#...#.............#..............................................
+....#...........#..............................................#....#...........#...............................................
+...............................................................#................................................................
+....#...........#..............................................#....#...........#...............................................
+......#.......#.....................................####.####..#......#.......#......................................####.####..
+...............................................................#................................................................
+.......#.#.#.#.................................................#.......#.#.#.#..................................................
+..........#....................................................#..........#.....................................................
+...............................................................#................................................................
+################################################################################################################################
+...............................................................#................................................................
+.....................###..####..#...#..........................#....................#...#.####...###..#.....#...................
+....................#...#.#...#.#...#..........................#....................#...#.#...#.#...#.##...##...................
+..........#.........#.....#...#.#...#..........................#..........#.........#...#.#...#.#...#.#.#.#.#...................
+.......#.#.#.#......#..##.####..#...#..........................#.......#.#.#.#.......#.#..####..#####.#..#..#...................
+....................#...#.#.....#...#..........................#.....................#.#..#.#...#...#.#.....#...................
+......#.......#.....#...#.#.....#...#..........................#......#.......#.......#...#..#..#...#.#.....#...................
+....#...........#....###..#......###...........................#....#...........#.....#...#...#.#...#.#.....#...................
+...............................................................#................................................................
+....#...........#..............................................#....#...........#...............................................
+...#.............#.............................................#...#.............#..............................................
+....#...........#..............................................#....#...........#...............................................
+...............................................................#................................................................
+....#...........#..............................................#....#...........#...............................................
+......#.......#.....................................####.####..#......#.......#......................................####.####..
+...............................................................#................................................................
+.......#.#.#.#.................................................#.......#.#.#.#..................................................
+..........#....................................................#..........#.....................................................
+...............................................................#................................................................
+................................................................................................................................
+################################################################################################################################
+..#...#...........#.####....#....###..............................#...#...#.......#.####....#....###...#.......#................
+..#...#..........#..#...#...#...#...#.............................#...#...#......#..#...#...#...#...#..#.......#................
+..#...#.........#...#...#...#...#......##..###..##...##..###......#...#...#.....#...#...#...#...#.....###.#..#.#..##............
+..#...#........#....####....#....###..#..#.#...#..#.#..#.#..#.....#...#...#....#....#...#...#....###...#..#..#.#.#..#...........
+..#...#.......#.....#.#.....#.......#.#....#...####.####.#..#.....#...#...#...#.....#...#...#.......#..#..#..#.#.####...........
+..#...#......#......#..#....#...#...#.#..#.#...#....#....#..#.....#...#...#..#......#...#...#...#...#..#..#..#.#.#..............
+..#...#####.#.......#...#...#....###...##..#....##...##..#..#.....#....###..#.......####....#....###...#...###.#..##............
+..###.....................###.....................................###.....................###................#..................
+...........................................................................................................##...................
+
+UITXT lines inside this capture:
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'header', 'v': 'txt', 'txt': 'PC-MONITOR', 'tag': 'no'}
+  {'c': 'footer', 'v': 'txt', 'txt': '[L/R]'}
+  {'c': 'CPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'RAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}
+  {'c': 'GPU', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '39'}
+  {'c': 'VRAM', 'v': 'pie', 's': '3', 'txt': '--', 'lbl': 'plain', 'rung': 'na', 'avail_w': '40'}

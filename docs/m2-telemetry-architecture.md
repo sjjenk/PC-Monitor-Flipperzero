@@ -52,9 +52,8 @@ Current M2 emission state, stated as it is:
 
 * the four M2 metric values (CPU %, RAM used/total, GPU %, VRAM used/total) are produced
   and packed;
-* the **`SRC_FLAG_*` presence bits for bits 8..13 are not emitted yet** - a partially
-  unavailable metric still encodes as 0 in those fields, which is why the presence-bit work
-  is still open;
+* the **M2 presence bits (`src_flags_m2`, bits 8..13) are emitted** and honoured by the
+  firmware (§9); an unavailable metric is no longer encoded as a number at all;
 * a snapshot with **no** live metric encodes exactly the M5 liveness placeholder, which
   `tools/m5_sink_test.py::check_placeholder` requires (`payload[1:34]` all zero). That
   invariant is asserted in `snapshot::tests::all_down_means_the_frame_is_the_liveness_placeholder`
@@ -145,9 +144,97 @@ reasoning in `docs/m2-hardware-collectors.md` §4.
 
 ## 8. Test inventory
 
-`cargo test -- --test-threads=1`: **73 passed, 0 failed** (`artifacts/m2/pcmon_unit_latest.txt`,
-2026-12-03). Coverage by module: availability 8, ADLX 2, CPU 6, DXGI 5, GPU 1, mem 4,
+`cargo test -- --test-threads=1`: **103 passed, 0 failed** at the 2026-12-04 final integration
+(`artifacts/m2/final_20261204/final_cargo_test.txt`). The 2026-12-03 baseline of **73** is
+preserved: all 73 still exist and pass, with one deliberate supersession -
+`service::tests::a_partially_live_frame_is_never_mistaken_for_the_placeholder` used to assert
+that a live 0 % CPU encoded exactly like the placeholder (the documented trade-off while the
+presence bits were not emitted); it now asserts the stronger property that holds with them.
+The 30 new tests: 10 in `proto.rs` (Phase 1 width + extension rules) and 20 in `service.rs`
+(t1-t17 encoding matrix, `--disable`, two link-retry tests). The 2026-12-03 breakdown below is
+the baseline. Coverage by module: availability 8, ADLX 2, CPU 6, DXGI 5, GPU 1, mem 4,
 PDH 9, vram 2, proto 14, service 4, snapshot 6, wirelog 4, transport 2, win 5, JSON
 escaping 1. Host-touching
 tests either assert a sane reading or print the API status and pass; none can fail merely
 because a machine lacks a feature, and none fabricates a value to make itself pass.
+
+## 9. Final integration (2026-12-04): availability extension and live link
+
+Evidence: `artifacts/m2/final_20261204/` (host-only and device-connected results are kept
+apart, see `docs/m2-verification.md` §9).
+
+### 9.1 Protocol extension `src_flags_m2` (additive)
+
+`protocol/v1/protocol.json` gains a sibling key `src_flags_m2`. The frozen `src_flags` array,
+both `proto.h` copies (`ecb9b6708b2671ec`, byte-identical) and the frozen-subset hash
+(`d13dda8be83d582b`) are unchanged; only the whole-file hash moved
+(`dd07c73b571efa13` -> `63f09db45bde5bc8`) because a key was added.
+
+| bit | name | meaning |
+|---|---|---|
+| 8 | `SRC_M2_CPU_PRESENT` | `cpu_x10` is a measurement (0 is a real 0 %) |
+| 9 | `SRC_M2_RAM_PRESENT` | `ram_used_mib` / `ram_total_mib` are a measurement |
+| 10 | `SRC_M2_GPU_PRESENT` | `gpu_gfx_x10` is a measurement (0 is a real 0 %) |
+| 11 | `SRC_M2_VRAM_PRESENT` | `vram_used_mib` / `vram_total_mib` are a measurement |
+| 12 | `SRC_M2_GPU_ADLX` | GPU value came from ADLX (informational, needs bit 10) |
+| 13 | `SRC_M2_VRAM_ADLX` | VRAM pair came from ADLX (informational, needs bit 11) |
+
+Width 16 bits, big-endian (bits 8..15 = payload offset 34, bits 0..7 = offset 35). Direction
+host -> Flipper only. Frame layout, payload size (36), frame size (43), CRC-8 and coverage,
+message types and sequence rules are untouched.
+
+Compatibility rules (normative text is in `protocol.json`):
+
+* **M2 frame** = any of bits 8..13 set. **Legacy frame** = none set; it keeps the exact
+  M5/M5b availability behaviour (presence bits are not consulted).
+* M2 frame: a metric is available only if its own presence bit is set **and** the existing
+  range / consistency check passes **and** neither value is `0xFFFF`. No presence bit implies
+  another; an absent metric's bytes are zero and meaningless.
+* Source bits never grant availability. A source bit without its presence bit is a
+  contradiction and the metric is treated as absent.
+* `SRC_FLAG_STRATA_NO_KEY` is never used for an unavailable system metric;
+  `SRC_FLAG_STRATA_DOWN` stays set while there is no Strata telemetry; bits 14..15 are reserved.
+* No valid metric at all -> the byte-exact M5 liveness placeholder (unchanged).
+* A pre-M2 receiver reads the whole u16 but only tests the low byte and equality with
+  `SRC_FLAG_STRATA_DOWN`, so an M2 frame is never mistaken for the placeholder there.
+
+Parity: `gen_protocol -- --check` is now **23/23** (the original 19 plus M2a-M2d: spec bit
+positions and names, 16-bit width, `proto.rs` constants, frozen headers free of `SRC_M2_`).
+
+### 9.2 Per-metric source and availability on the wire
+
+| metric | source | presence bit | source bit | goes absent when |
+|---|---|---|---|---|
+| CPU % | `GetSystemTimes` | 8 | - | warm-up, counter reset, `idle > total`, > 100 %, `--disable cpu` |
+| RAM used/total | `GlobalMemoryStatusEx` | 9 | - | zero total, `used > total`, `0xFFFF`, > u16 MiB, `--disable ram` |
+| GPU % | ADLX `GPUUsage`, pinned to `DEV_7590` | 10 | 12 | first-sample discard, ADLX absent / unsupported / wrong adapter, `--disable gpu` |
+| VRAM used/total | ADLX `GPUVRAM` + `TotalVRAM` | 11 | 13 | same as RAM plus ADLX failures, `--disable vram` |
+
+`Service::telem_from` re-validates every value at encode time, so a bad number upstream
+becomes "absent", never a frame. `pcmon --disable cpu,ram,gpu,vram` reports the named metrics
+unavailable with the reason `operator-disabled` (hardware gate C6 through the real host path).
+
+### 9.3 Firmware receiver (`pc_monitor.c` only)
+
+The six macros are defined locally with a comment explaining why the frozen header is not
+touched. `system_pct_avail` / `system_ratio_avail` take `(fresh, m2, src_flags, present, ...)`:
+legacy frames take the old path unchanged; M2 frames add the presence bit and the `0xFFFF`
+rejection on top of the unchanged range checks, freshness gate (`TELEM_STALE_MS = 3000`) and
+placeholder rule. `UiState`, layout, input handling, threads and the 4 KiB stack are not
+changed. Strata availability still comes only from `strata_metric_avail` /
+`strata_ratio_avail` (health flags); the Strata VRAM ratio still reads the system
+`vram_total_mib` as its denominator because the protocol has no Strata VRAM total field, and
+isolation holds because `SRC_FLAG_STRATA_DOWN` is set: proved on hardware by C11.
+`proto::system_availability` is the Rust mirror of these rules, used by the host tests.
+
+### 9.4 Link behaviour fixed during hardware gate C13
+
+Hardware test C13 found a real defect in the companion (not in the firmware): after the USB
+cable was pulled, `Service::run` only called `publish` while a link existed; the first failed
+send dropped the link and nothing ever called `ensure_link` again, so the companion kept
+sampling but never reconnected (`live_unplug_attempt2_FAIL_*`). `run` now services a
+configured port every tick (`pump_link`), also drops the handle on a read error, and counts a
+real reconnect. Tests: `a_configured_but_absent_port_is_retried_every_tick_and_never_panics`,
+`no_port_configured_means_pump_link_is_never_asked_to_open_anything`. Re-test on hardware:
+TX gap 30.0 s, `port COM4 reopened, HELLO sent`, device PINGs `host_seen=1 NO_DATA=0` again,
+numbers back within ~1-2 s (user-observed).

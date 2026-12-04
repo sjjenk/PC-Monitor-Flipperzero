@@ -352,3 +352,135 @@ no firmware or protocol file), accepted gate counts byte-for-byte unchanged, no 
 estimated or substituted, no device involved (COM4 absent), and the two new docs are in
 `docs/m2-telemetry-architecture.md` and `docs/m2-hardware-collectors.md` - which also takes
 the `m2_baseline.py` "files M2 creates" count from 6/8 to 8/8.
+
+---
+
+## 9. Final integration run, 2026-12-04 UTC (2026-12-03 evening local, UTC-7)
+
+Evidence root: `artifacts/m2/final_20261204/`. This section supersedes §7 ("Not done yet") for
+the items it closes. Nothing under the accepted paths was written: `m5_sink.json`, `m5_ui.json`,
+`g1_*.json`, `artifacts/screens/` are byte-identical before and after (hash lists in
+`screens_hashes_{before,after}_regression.txt`, `frozen_baseline_final.json`).
+
+### 9.1 Host-only results (no Flipper involved)
+
+| gate | result | evidence |
+|---|---|---|
+| Phase 0 baseline before any edit | `cargo build` ok; **73/73** tests; parity **19/19**; `--check-proto` OK; `m2_baseline` frozen 4/4, m5_sink 13/13, m5_ui 52/53; M5 selftests 2/2, M5b selftests 7/7; live sample: 4/4 metrics, `DEV_7590`, ADLX 1.5.0.124 | `p0_*` |
+| Phase 1 width audit | `src_flags` is 16 bits end to end (spec, both headers, Rust, C, offsets, BE order, CRC coverage). New tests: each bit 8..13 alone (changes only offset 34 + CRC), all six, bits 8..13 x all 256 low values, all 65,536 u16 values, exact offsets/length, in-flight bit flip fails CRC, 300-frame seq wrap | `proto.rs` tests, `p3_cargo_test.txt` |
+| Phase 2/3 protocol + encoder | `src_flags_m2` block added; frozen subset hash `d13dda8be83d582b` unchanged; tests t1-t17 (all 17 requested cases) | `final_cargo_test.txt` |
+| `cargo fmt --check` | clean | `final_fmt.txt` |
+| `cargo build` | clean, no warnings | `final_build.txt` |
+| `cargo test -- --test-threads=1` | **103 passed**, 0 failed (73 baseline + 30 new; one baseline test deliberately superseded, see architecture §8) | `final_cargo_test.txt` |
+| `gen_protocol -- --check` | **23/23** (19 original + M2a-M2d) | `final_protocol_parity.json` |
+| `fap_meta.py --check-proto` | `PROTO OK (2 header(s))`, both `ecb9b6708b2671ec` | `final_check_proto.txt` |
+| `m2_baseline.py` | frozen 4/4 match, proto.h pair identical, m5_sink 13/13, m5_ui 52/53 (U11 only) | `frozen_baseline_final.json` |
+| harness selftests | M5 2/2, M5b 7/7, G1 dry-run 4/4 | `final_m5_selftest.json`, `final_ui_selftest.json` |
+| **dGPU load gate (Phase 5)** | **5/5**: idle 10 % -> load 96 % -> recovery 10 %, workload on LUID of `DEV_7590` (PDH per-pid), VRAM 60/60 live | `gpu_load/load_gate_report.json`, hardware-collectors §9 |
+
+### 9.2 Build and install
+
+`ufbt mode=release` -> `APPCHK Target: 7, API: 88.2`, zero warnings. `fap_meta.py` on the build:
+`api=88.2 target=7 stack=4096 app_version=0.1`. Firmware on the device: 1.5.1, API 88.2
+(unchanged, nothing updated). `application.fam` untouched (stack stays 4 KiB).
+
+| artifact | sha256 | md5 | size |
+|---|---|---|---|
+| new `pc_monitor.fap` | `2cd2287bafcea3f96cfd5ff152b9d371cc5ac742c117d9cbaa91772446f2839a` | `07d98856f090c0e47a096c0740a0d2ed` | 19,220 B |
+| previous installed (pulled first as backup: `pc_monitor_installed_before.fap`) | `5d283b195ebb86a5...` | `145b7f5de0ae04067d50be1d1dd4b240` | 19,108 B |
+
+Device `storage md5 /ext/apps/USB/pc_monitor.fap` = `07d98856...` = the local build, checked after
+every (re)deploy, including the final one. `cdc_probe.fap` on the device matches its local
+build (`3903746e18bc81db65500ce5c972d0ee`) and was not rebuilt. `pc_monitor.c` sha256
+`99da63c067682353e2be151e6719b659a6f4f6df65e47c8cfda9ff77e53678b1`.
+
+### 9.3 Real-device results
+
+All on the connected Flipper (COM3 = CLI, COM4 = monitor, confirmed by the frozen M5 gate C1).
+Receipt is proven by the firmware's own `SCRM`/`UITXT` lines (what it parsed and drew) and its
+PING bytes, never by the host's write. Device uptime was monotonic throughout (e.g. 1h08m ->
+2h30m52s across the run, no reboot).
+
+**Synthetic M2 frames, this tool owns COM4** (`m2_device_test.py inject`, `device_inject.json`,
+**23/23**): C1/C7 all four numbers in style 1; C5 valid 0 % CPU and 0 % GPU shown as `0`; C6
+each of CPU/RAM/GPU/VRAM absent -> `--` while the other three stay live (with deliberate
+garbage bytes in the absent field, so presence is what decides); `0xFFFF` everywhere -> all
+`--`; legacy M5b frame -> same numbers as before; C8 style 2 shows `14/31` and `1/15.9` for the
+real 14069/31910 and 980/16304 MiB; C9 style 3 draws four pies; C10 UP/DOWN walk previous/next
+with wrap, exactly one action per tap, LEFT/RIGHT switch screens and keep the style; **C11**
+Strata screen is `--` in every cell and tagged `down` while system CPU/RAM/GPU/VRAM are live;
+C12 PING reports all-unavailable after the 3 s stale timeout; C13 telemetry resumes on the next
+valid frame.
+
+**Real companion owns COM4, Strata stopped** (`live/device_live.json`, **10/10**; the
+observer only opened COM3): 31/31 screen-1 captures had all four metrics available; CPU, RAM,
+GPU and VRAM values changed on the device; during a real D3D11 load the device drew GPU
+0 -> 97 % (C3); 31/31 displayed tuples are tuples the host transmitted (provenance against the
+wire log); host frames carried `0x3F40`/`0x2A40`, never `NO_KEY`, all `strata_*` fields zero;
+VRAM pair 919..929 / 16,304 MiB (C4). The companion log shows 99/99 device PINGs with
+`host_seen=1`. The user also confirmed visually that the numbers matched Task Manager.
+
+**C6 through the real host path** (`live_c6/device_live_c6.json`, 2/2): companion started with
+`--disable gpu`; 13/13 live captures had GPU unavailable and CPU/RAM/VRAM available, GPU text
+`--`, and 0/30 TX frames had the GPU presence bit.
+
+**C12/C13 with a physical cable pull** (user-operated): C12 numbers went to `--` after unplug
+(user-observed, no crash). **C13 first FAILED**: after replug the numbers stayed `--`
+(`live_unplug_attempt2_FAIL_companion_never_reconnected/`). Root cause was in the companion,
+not the firmware (it never retried the port after a failed send); fixed in `pump_link`, covered
+by two new tests, rebuilt, and re-run: TX gap 30.0 s, `port COM4 reopened, HELLO sent`, PINGs
+`host_seen=1 NO_DATA=0`, numbers back in ~1-2 s (`live_unplug/`, user-observed). An earlier
+attempt (`..._attempt1_invalid_companion_had_exited`) was discarded because that companion
+had hit its own `--duration` and exited before the pull, so it proved nothing.
+
+**C14/C15/C16** (`live_exit/exit_check.txt`, plus G1 L6 and M5 C7): BACK removed the monitor
+interface (COM4 not openable, ports `['COM3','COM1']`), CLI still answers, uptime 2h30m31s ->
+2h30m52s (no reboot), firmware 1.5.1 / API 88 . 2 unchanged, normal profile restored.
+
+### 9.4 Regression (device-connected, outputs redirected to new paths)
+
+| gate | result | evidence |
+|---|---|---|
+| G1 10,000-frame loopback + restore check | **7/7** | `regression_g1_10k.json` |
+| M5 sink | **13/13** (C7 uptime 5154 -> 5398) | `regression_m5_sink.json` |
+| M5 / M5b host selftests | 2/2, 7/7 | above |
+| M5b UI hardware capture (frozen `ui_capture.py`, `SCREENS` redirected) | **52/53**, only `U11 drawing thread free stack >= 1200 B`; U9a-d, U10, U11b-d pass | `regression_m5b_ui.json` |
+
+### 9.5 C17 stack measurements (same probes as M5b)
+
+| thread | accepted baseline | this run |
+|---|---|---|
+| GuiSrv (2044 B, renders the draw callback) | 948 B free | **924 B free** |
+| PcMonitorWorker (4092 B) | 3368 B free | 3368 B free |
+| PC_Monitor (4092 B) | 3440 B free | 3404 B free |
+
+The worker is identical. GuiSrv is **24 B lower** (about 1.2 % of its stack) and PC_Monitor
+36 B lower. I did not change the draw path or any stack size, and I could not attribute the
+difference to a cause; U11c (margin >= 25 %) and U11d (no thread under 12.5 %) still pass. I
+judge this not material, but it is a measured regression of a few bytes and is reported as
+such. U11 itself fails exactly as documented in M5b (GuiSrv is firmware-sized).
+
+### 9.6 Failures, skips and limits (stated plainly)
+
+* **Failed and fixed:** companion never reconnected after USB loss (C13); two tool bugs in the
+  throwaway load generator (access violation, wrong query type); my first `inject` run had 3
+  failures that were harness defects, not firmware: a matcher that could not parse a decimal
+  total (`1/15.9`), and a stricter tap routine (C10). Run 1 is kept as
+  `device_inject_run1_3_failures.json`.
+* **Standalone `ui_capture.controls()` flake:** run alone against the live app it failed U9a/U9b
+  twice (also on the previous FAP, so not M2); inside the full frozen run it passes. M2's own
+  C10 gate pauses the log stream around the taps (`controls_quiet`) and passes 3/3.
+* **C2 "stop Strata entirely":** satisfied by construction, not by stopping something: M3 is
+  not implemented, no Strata/llama/ollama process exists on this host, and the host sends
+  `SRC_FLAG_STRATA_DOWN` with all `strata_*` zero.
+* **Styles 2 and 3 were verified with host-shaped M2 frames injected by the test tool**, not
+  with the companion owning the port; the live companion run used style 1.
+* **DXGI is still unavailable on this host**, so the GPU load workload could not be pinned by
+  LUID; the adapter is proven by PDH per-pid counters instead.
+* **Driver date:** WMI reports 2026-11-17 for 32.0.32029.2010; §2 above says 2026-11-19. Not
+  reconciled.
+* `docs/m5-monitor-app.md` and `docs/m2-protocol-integration.md` were not edited; the latter may
+  still describe the presence bits as pending.
+* `artifacts/m2/frozen_baseline.json` is rewritten by every `m2_baseline.py` run (by design);
+  it now reflects the final state, and the pre-M2 snapshot remains in
+  `frozen_baseline_pre_m2.json`.

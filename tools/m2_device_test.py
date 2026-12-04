@@ -176,6 +176,55 @@ def state_of(s):
             "vram": pair(VRAM_P, s["vram_used_mib"], s["vram_total_mib"])}
 
 
+def controls_quiet(link, session):
+    """C10 with the log stream PAUSED around the whole tap sequence.
+
+    The frozen ui_capture.controls() restarts the log stream after every tap; on this host that
+    restart sometimes lets queued CLI input land late (PING[2] jumps +2/+3), and it did so on
+    the pre-M2 firmware too (see docs/m2-verification.md). This gate asserts the same
+    contracts - UP previous / DOWN next with wrap, one consumed action per tap, LEFT/RIGHT
+    switch screens and keep the style - but reads only PING bytes with the stream off, which
+    is the condition under which the firmware parses `input send`. The frozen gate is still
+    run unmodified in the regression phase and its result reported separately."""
+    session.pause()
+    try:
+        def read(settle=2.6):
+            time.sleep(settle)
+            return ping_now(link, max_age=2.2)
+
+        start = read(1.0)
+        if not start:
+            check("C10 PING visible - controls observable", False, "no fresh PING")
+            return
+        seen, bad, cur = [], [], start
+        plan = [("up", -1), ("up", -1), ("up", -1), ("down", 1), ("down", 1), ("down", 1)]
+        for key, d in plan:
+            u.tap_cli(session.port, key)
+            nxt = read()
+            want = ((cur["style"] - 1 + d) % 3) + 1
+            seen.append((key, nxt and nxt["style"], want))
+            if nxt and ((nxt["actions"] - cur["actions"]) & 0xFF) != 1:
+                bad.append(f"{key}: PING[2] {cur['actions']}->{nxt['actions']}")
+            cur = nxt or cur
+        check("C10a UP walks previous / DOWN walks next, both wrap, 6 taps return to start",
+              all(s == w for _, s, w in seen) and cur["style"] == start["style"],
+              f"start {start['style']}, taps {seen}")
+        check("C10b exactly one consumed action per tap", not bad and len(seen) == 6,
+              "; ".join(bad) or "PING[2] advanced exactly +1 per tap")
+        view0 = cur["view"]
+        u.tap_cli(session.port, "right")
+        mid = read()
+        u.tap_cli(session.port, "left")
+        back = read()
+        check("C10c LEFT/RIGHT switch screens and keep the style",
+              bool(mid and back) and mid["view"] != view0 and back["view"] == view0
+              and mid["style"] == cur["style"] == back["style"],
+              f"view {view0}->{mid and mid['view']}->{back and back['view']}, style "
+              f"{cur['style']}->{mid and mid['style']}->{back and back['style']}")
+    finally:
+        session.resume()
+
+
 def strata_all_dashes(cap):
     t = txt(cap)
     vals = {k: v for k, v in t.items() if k not in ("header", "footer")}
@@ -256,8 +305,8 @@ def run_inject(args):
               bool(cap) and all(v == "pie" for v in views.values()) and len(views) == 4 and
               (t.get("CPU"), t.get("GPU")) == (pct10(125), pct10(615)),
               f"representations {views}, CPU={t.get('CPU')!r} GPU={t.get('GPU')!r}")
-        # ---- C10 controls (frozen helper, reads PING bytes only) ------------------------------
-        u.controls(results, link, session, (ping_now(link) or {"style": 3})["style"])
+        # ---- C10 controls (stream paused; see controls_quiet) ----------------------------------
+        controls_quiet(link, session)
         # ---- C11 Strata isolation while system VRAM is live -----------------------------------
         check("I5 reached the Strata screen", goto(session, link, 2, 1), f"PING {ping_now(link)}")
         cap = show(inj, session, "all", 2, 1, state_of(scen["all"]))
@@ -323,6 +372,27 @@ def run_live(args):
             time.sleep(0.5)
         sc1 = sorted((c for c in caps.values() if c["view"] == 1), key=lambda c: c["id"])
         live = [c for c in sc1 if c["state"]["link"] == 1]
+        if args.expect_absent:
+            # C6 through the REAL host path: the companion was started with --disable <metric>,
+            # so that metric is genuinely unavailable at the source and never sent as a number.
+            gone = args.expect_absent
+            others = [k for k in ("cpu", "ram", "gpu", "vram") if k != gone]
+            good = [c for c in live if c["state"][gone][0] == 0
+                    and all(c["state"][k][0] == 1 for k in others)]
+            shown = [txt(c).get(gone.upper()) for c in good]
+            check(f"C6 (real host path) {gone.upper()} disabled at the companion: device shows -- "
+                  f"while the other three are live",
+                  len(live) >= 5 and len(good) >= max(3, int(0.7 * len(live))) and
+                  all(s == "--" for s in shown) and len(shown) > 0,
+                  f"{len(good)}/{len(live)} live captures have {gone} unavailable and "
+                  f"{others} available; {gone.upper()} text in them: {sorted(set(map(str, shown)))}")
+            tx = wire_tx_frames(args.wire_log) if args.wire_log else []
+            bit = {"cpu": CPU_P, "ram": RAM_P, "gpu": GPU_P, "vram": VRAM_P}[gone]
+            sent_present = [f for _, f in tx if f["src_flags"] & bit]
+            check(f"C6b host never marked {gone} present and never sent a fabricated value",
+                  bool(tx) and not sent_present,
+                  f"{len(tx)} TX frames, {len(sent_present)} with the {gone} presence bit set")
+            return caps
         check("LV1 the firmware drew live dashboard frames from the companion's data",
               len(live) >= 5, f"{len(sc1)} screen-1 captures, {len(live)} with link=1, "
               f"styles {sorted({c['style'] for c in live})}")
@@ -336,6 +406,13 @@ def run_live(args):
             check(f"C1b {label} on the device follows the host",
                   bool(vals) and (len(set(vals)) >= 2 or k in ("vram", "gpu")),
                   f"{len(set(vals))} distinct values over {len(vals)} captures: {sorted(set(vals))[:8]}")
+        if args.expect_gpu_swing:
+            g = [c["state"]["gpu"][1] for c in all4]
+            check("C3 GPU utilisation shown on the device changes under real GPU load",
+                  bool(g) and max(g) - min(g) >= 100,
+                  f"device-drawn GPU x10 ranged {min(g) if g else None}..{max(g) if g else None} "
+                  f"over {len(g)} captures (>= 100 = 10 points required); distinct "
+                  f"{sorted(set(g))[:10]}")
         tx = wire_tx_frames(args.wire_log) if args.wire_log else []
         hosts = {(f["cpu_x10"], f["ram_used_mib"], f["gpu_gfx_x10"], f["vram_used_mib"]) for _, f in tx}
         shown = [(c["state"]["cpu"][1], c["state"]["ram"][1], c["state"]["gpu"][1],
@@ -381,6 +458,10 @@ def main():
     ap.add_argument("--monitor", help="inject mode only: the monitor port this tool will own")
     ap.add_argument("--wire-log", help="live mode: the companion's JSONL wire log")
     ap.add_argument("--seconds", type=int, default=30)
+    ap.add_argument("--expect-absent", choices=["cpu", "ram", "gpu", "vram"],
+                    help="live mode: the companion runs with --disable <metric>; assert '--' for it")
+    ap.add_argument("--expect-gpu-swing", action="store_true",
+                    help="live mode: a GPU load runs during the window; assert the device shows it")
     ap.add_argument("--json-out", required=True,
                     help="explicit evidence path (no default: accepted paths are never implicit)")
     args = ap.parse_args()

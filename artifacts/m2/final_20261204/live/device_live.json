@@ -1,0 +1,58 @@
+{
+  "mode": "live",
+  "generated_utc": "2026-12-04T04:34:59.331823+00:00",
+  "checks": [
+    {
+      "name": "LV1 the firmware drew live dashboard frames from the companion's data",
+      "ok": true,
+      "detail": "31 screen-1 captures, 31 with link=1, styles [1]"
+    },
+    {
+      "name": "C1a all four metrics available on the device in live frames",
+      "ok": true,
+      "detail": "31/31 captures show cpu/ram/gpu/vram all available"
+    },
+    {
+      "name": "C1b CPU on the device follows the host",
+      "ok": true,
+      "detail": "18 distinct values over 31 captures: [0, 1, 2, 3, 4, 5, 8, 9]"
+    },
+    {
+      "name": "C1b RAM used on the device follows the host",
+      "ok": true,
+      "detail": "15 distinct values over 31 captures: [12986, 13002, 13003, 13004, 13005, 13012, 13013, 13021]"
+    },
+    {
+      "name": "C1b GPU on the device follows the host",
+      "ok": true,
+      "detail": "4 distinct values over 31 captures: [0, 840, 960, 970]"
+    },
+    {
+      "name": "C1b VRAM used on the device follows the host",
+      "ok": true,
+      "detail": "2 distinct values over 31 captures: [919, 929]"
+    },
+    {
+      "name": "C3 GPU utilisation shown on the device changes under real GPU load",
+      "ok": true,
+      "detail": "device-drawn GPU x10 ranged 0..970 over 31 captures (>= 100 = 10 points required); distinct [0, 840, 960, 970]"
+    },
+    {
+      "name": "LV2 every displayed tuple is one the host actually transmitted (provenance)",
+      "ok": true,
+      "detail": "31/31 captured (cpu,ram,gpu,vram) tuples match a TX frame out of 65 frames in the wire log"
+    },
+    {
+      "name": "LV3 host frames carry presence bits + Strata down, never NO_KEY, Strata fields zero",
+      "ok": true,
+      "detail": "src_flags seen ['0x2a40', '0x3f40']; strata fields all zero: True"
+    },
+    {
+      "name": "C4 VRAM pair sent is ADLX capacity (16304 MiB) with used <= total",
+      "ok": true,
+      "detail": "2 distinct (used,total) pairs, e.g. [(919, 16304), (929, 16304)]"
+    }
+  ],
+  "passed": 10,
+  "total": 10
+}

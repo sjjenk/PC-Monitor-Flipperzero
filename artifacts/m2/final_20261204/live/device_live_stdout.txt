@@ -1,0 +1,13 @@
+  PASS  LV1 the firmware drew live dashboard frames from the companion's data  31 screen-1 captures, 31 with link=1, styles [1]
+  PASS  C1a all four metrics available on the device in live frames  31/31 captures show cpu/ram/gpu/vram all available
+  PASS  C1b CPU on the device follows the host  18 distinct values over 31 captures: [0, 1, 2, 3, 4, 5, 8, 9]
+  PASS  C1b RAM used on the device follows the host  15 distinct values over 31 captures: [12986, 13002, 13003, 13004, 13005, 13012, 13013, 13021]
+  PASS  C1b GPU on the device follows the host  4 distinct values over 31 captures: [0, 840, 960, 970]
+  PASS  C1b VRAM used on the device follows the host  2 distinct values over 31 captures: [919, 929]
+  PASS  C3 GPU utilisation shown on the device changes under real GPU load  device-drawn GPU x10 ranged 0..970 over 31 captures (>= 100 = 10 points required); distinct [0, 840, 960, 970]
+  PASS  LV2 every displayed tuple is one the host actually transmitted (provenance)  31/31 captured (cpu,ram,gpu,vram) tuples match a TX frame out of 65 frames in the wire log
+  PASS  LV3 host frames carry presence bits + Strata down, never NO_KEY, Strata fields zero  src_flags seen ['0x2a40', '0x3f40']; strata fields all zero: True
+  PASS  C4 VRAM pair sent is ADLX capacity (16304 MiB) with used <= total  2 distinct (used,total) pairs, e.g. [(919, 16304), (929, 16304)]
+
+M2 DEVICE (live): 10/10 checks passed
+evidence written: C:\Dev\flipper\monitor\artifacts\m2\final_20261204\live\device_live.json

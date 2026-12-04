@@ -1,0 +1,26 @@
+﻿  PASS  I0 capture chain reads the app's own draw state  first dump 7
+  PASS  I0b reached screen 1 style 1 through real taps  PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 0, 'no_data': 1, 'style': 1, 'actions': 6}
+  PASS  C1/C7 all four metrics shown as numbers, style 1  state {'cpu': (1, 125), 'ram': (1, 14069), 'gpu': (1, 615), 'vram': (1, 980), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 1}, text ['13', '44', '62', '6']
+  PASS  C5a valid 0% CPU shown as 0 not --  CPU='0', others ['44', '62', '6']
+  PASS  C5b valid 0% GPU shown as 0 not --  GPU='0', others ['13', '44', '6']
+  PASS  C6 CPU absent shows -- while the other three stay live  CPU='--' (garbage bytes were on the wire), others ['44', '62', '6'], state {'cpu': (0, 777), 'ram': (1, 14069), 'gpu': (1, 615), 'vram': (1, 980), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 1}
+  PASS  C6 RAM absent shows -- while the other three stay live  RAM='--' (garbage bytes were on the wire), others ['13', '62', '6'], state {'cpu': (1, 125), 'ram': (0, 111), 'gpu': (1, 615), 'vram': (1, 980), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 1}
+  PASS  C6 GPU absent shows -- while the other three stay live  GPU='--' (garbage bytes were on the wire), others ['13', '44', '6'], state {'cpu': (1, 125), 'ram': (1, 14069), 'gpu': (0, 777), 'vram': (1, 980), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 1}
+  PASS  C6 VRAM absent shows -- while the other three stay live  VRAM='--' (garbage bytes were on the wire), others ['13', '44', '62'], state {'cpu': (1, 125), 'ram': (1, 14069), 'gpu': (1, 615), 'vram': (0, 333), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 1}
+  PASS  I1 0xFFFF in every field is rejected (M2 frame)  text ['--', '--', '--', '--']
+  PASS  I2 legacy frame (no M2 bit) keeps its M5b reading  text ['42', '38', '38', '77']
+  PASS  I3 reached style 2 through real taps  PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 2, 'actions': 7}
+  PASS  C8 style 2 shows used/total for RAM and VRAM  RAM '14/31' = 14.0 of 31.0 GiB for injected 14069/31910 MiB (13.739/31.162 GiB, tolerance 0.5); VRAM '1/15.9' = 1.0 of 15.9 GiB for injected 980/16304 MiB (0.957/15.922 GiB, tolerance 0.051)
+  PASS  C8b style 2 keeps CPU/GPU as percentages  CPU='13' GPU='62'
+  PASS  I4 reached style 3 through real taps  PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 3, 'actions': 8}
+  PASS  C9 style 3 draws four circular indicators with the live numbers  representations {'CPU': 'pie', 'RAM': 'pie', 'GPU': 'pie', 'VRAM': 'pie'}, CPU='13' GPU='62'
+  PASS  C10a UP walks previous / DOWN walks next, both wrap, 6 taps return to start  start 3, taps [('up', 2, 2), ('up', 1, 1), ('up', 3, 3), ('down', 1, 1), ('down', 2, 2), ('down', 3, 3)]
+  PASS  C10b exactly one consumed action per tap  PING[2] advanced exactly +1 per tap
+  PASS  C10c LEFT/RIGHT switch screens and keep the style  view 1->2->1, style 3->3->3
+  PASS  I5 reached the Strata screen  PING {'view': 2, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 1, 'actions': 18}
+  PASS  C11 Strata screen stays -- everywhere while system VRAM/GPU/CPU/RAM are live  Strata cells {'GEN': '--', 'GPU': '--', 'VRAM': '--', 'RAM': '--', 'MODEL': '--', 'RD': '--', 'WR': '--'}, header tag ['down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down'], system state vram_ok=(1, 980), strata_down=1
+  PASS  C12a PING reports all four metrics unavailable after the stale timeout  PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 1, 'style': 1, 'actions': 19}
+  PASS  C13a telemetry resumes on the next valid frame (PING NO_DATA clears)  PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 1, 'actions': 19}
+
+M2 DEVICE (inject): 23/23 checks passed
+evidence written: C:\Dev\flipper\monitor\artifacts\m2\final_20261204\device_inject.json

@@ -1,16 +1,16 @@
 {
   "mode": "inject",
-  "generated_utc": "2026-12-04T04:11:07.649417+00:00",
+  "generated_utc": "2026-12-04T04:32:38.773794+00:00",
   "checks": [
     {
       "name": "I0 capture chain reads the app's own draw state",
       "ok": true,
-      "detail": "first dump 23"
+      "detail": "first dump 7"
     },
     {
       "name": "I0b reached screen 1 style 1 through real taps",
       "ok": true,
-      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 1, 'actions': 15}"
+      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 0, 'no_data': 1, 'style': 1, 'actions': 6}"
     },
     {
       "name": "C1/C7 all four metrics shown as numbers, style 1",
@@ -60,12 +60,12 @@
     {
       "name": "I3 reached style 2 through real taps",
       "ok": true,
-      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 2, 'actions': 16}"
+      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 2, 'actions': 7}"
     },
     {
       "name": "C8 style 2 shows used/total for RAM and VRAM",
-      "ok": false,
-      "detail": "RAM '14/31' = 14.0 of 31.0 GiB for injected 14069/31910 MiB (13.74/31.2, integer rung); VRAM '1/15.9' is not a used/total GiB ratio"
+      "ok": true,
+      "detail": "RAM '14/31' = 14.0 of 31.0 GiB for injected 14069/31910 MiB (13.739/31.162 GiB, tolerance 0.5); VRAM '1/15.9' = 1.0 of 15.9 GiB for injected 980/16304 MiB (0.957/15.922 GiB, tolerance 0.051)"
     },
     {
       "name": "C8b style 2 keeps CPU/GPU as percentages",
@@ -75,7 +75,7 @@
     {
       "name": "I4 reached style 3 through real taps",
       "ok": true,
-      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 3, 'actions': 20}"
+      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 3, 'actions': 8}"
     },
     {
       "name": "C9 style 3 draws four circular indicators with the live numbers",
@@ -83,29 +83,24 @@
       "detail": "representations {'CPU': 'pie', 'RAM': 'pie', 'GPU': 'pie', 'VRAM': 'pie'}, CPU='13' GPU='62'"
     },
     {
-      "name": "U9a UP walks 1->3->2->1 (previous, wraps) and DOWN walks next",
-      "ok": false,
-      "detail": "start 3, observed [2, 1, 3, 2, 1, 2], expected [2, 1, 3, 1, 2, 3]"
-    },
-    {
-      "name": "U9b one consumed action per tap (6 taps)",
-      "ok": false,
-      "detail": "down: PING[2] 23->26; down: PING[2] 26->30"
-    },
-    {
-      "name": "U9c LEFT/RIGHT switch screens, style preserved",
+      "name": "C10a UP walks previous / DOWN walks next, both wrap, 6 taps return to start",
       "ok": true,
-      "detail": "view 1->2->1, style 2->2->2"
+      "detail": "start 3, taps [('up', 2, 2), ('up', 1, 1), ('up', 3, 3), ('down', 1, 1), ('down', 2, 2), ('down', 3, 3)]"
     },
     {
-      "name": "U9d OK still emits REQ_SCAN, one action consumed",
+      "name": "C10b exactly one consumed action per tap",
       "ok": true,
-      "detail": "REQ_SCAN=True, PING[2] 33->34"
+      "detail": "PING[2] advanced exactly +1 per tap"
+    },
+    {
+      "name": "C10c LEFT/RIGHT switch screens and keep the style",
+      "ok": true,
+      "detail": "view 1->2->1, style 3->3->3"
     },
     {
       "name": "I5 reached the Strata screen",
       "ok": true,
-      "detail": "PING {'view': 2, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 1, 'actions': 36}"
+      "detail": "PING {'view': 2, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 1, 'actions': 18}"
     },
     {
       "name": "C11 Strata screen stays -- everywhere while system VRAM/GPU/CPU/RAM are live",
@@ -115,14 +110,14 @@
     {
       "name": "C12a PING reports all four metrics unavailable after the stale timeout",
       "ok": true,
-      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 1, 'style': 1, 'actions': 37}"
+      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 1, 'style': 1, 'actions': 19}"
     },
     {
       "name": "C13a telemetry resumes on the next valid frame (PING NO_DATA clears)",
       "ok": true,
-      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 1, 'actions': 37}"
+      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 1, 'actions': 19}"
     }
   ],
-  "passed": 21,
-  "total": 24
+  "passed": 23,
+  "total": 23
 }

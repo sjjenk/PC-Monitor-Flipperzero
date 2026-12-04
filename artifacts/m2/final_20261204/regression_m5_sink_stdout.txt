@@ -1,0 +1,17 @@
+﻿
+  PASS  F0 frozen G1 evidence intact                              all 4 hashes match
+  PASS  C0 parser parity with G1 harness                          40 vs 40 frames, residual 0B
+  PASS  C1 dual CDC: monitor + CLI both identified                monitor=COM4 cli=COM3
+  PASS  C1b monitor streams unprompted, CLI alive                 first=TELEM cli=True
+  PASS  C2 HELLO -> STATIC(44B) + PING(4B)                        static=True ping=True
+  PASS  C3 passive sink: 1 Hz TELEM, seq clean, 0 CRC             30 TELEM in 30s, mean 1007ms, max 1109ms, gaps 0, dups 0, lost 0, crc_err 0, payload_invariant_fail 0
+  PASS  C4 LEFT/RIGHT switch views (PING[0] 1<->2)                start view=1 -> right=True -> left=True
+  PASS  C5 OK -> REQ_SCAN on the wire                             reqscan=True
+  PASS  C6 hostile RX: stream intact, app alive, no echo          gaps 0, lost 0, dups 0, device_crc_err 0, echoes 0, still_answers_HELLO True
+  PASS  C8 UP/DOWN cycle styles 1..3 and wrap at both ends        start 1, observed [2, 3, 1, 3, 2, 1], expected [2, 3, 1, 3, 2, 1]
+  PASS  C9 no inbound TELEM -> unavailable bit set in every PING  3/3 PING flagged, flags=['0x1f', '0x1f', '0x1f']
+  PASS  C10 one tap consumes exactly one action (PING[2])         single taps [('ok', 1), ('left', 1)], press+long+release delta 1
+  PASS  C7 BACK exits: monitor if gone, CLI ok, no reboot         monitor_gone=True after 1s, cli_ok=True, uptime 5154->5398
+
+M5 GATE: 13/13 checks passed
+evidence written: C:\Dev\flipper\monitor\artifacts\m2\final_20261204\regression_m5_sink.json

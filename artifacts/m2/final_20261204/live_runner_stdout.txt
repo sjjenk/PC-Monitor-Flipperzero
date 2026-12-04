@@ -1,0 +1,2 @@
+﻿registry restored: True
+observer exit:   companion exit: 

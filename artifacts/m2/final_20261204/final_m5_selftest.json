@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "name": "F0 frozen G1 evidence intact",
+      "ok": true,
+      "detail": "all 4 hashes match"
+    },
+    {
+      "name": "C0 parser parity with G1 harness",
+      "ok": true,
+      "detail": "40 vs 40 frames, residual 0B"
+    }
+  ],
+  "passed": 2,
+  "total": 2,
+  "evidence": {}
+}

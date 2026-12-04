@@ -123,6 +123,9 @@ pub struct Service {
     pub snapshot: Snapshot,
     pub shared: Shared,
     pub ticks: u64,
+    /// True from a failed send until the port is reopened: the port was lost, not just absent
+    /// at start. Used to count a genuine reconnect and to retry every tick.
+    dropped: bool,
 }
 
 impl Service {
@@ -228,6 +231,7 @@ impl Service {
             snapshot: Snapshot::fresh(),
             shared: snapshot::shared(),
             ticks: 0,
+            dropped: false,
         };
         if let Some(port) = svc.cfg.com.clone() {
             match Link::open(&port, svc.cfg.baud) {
@@ -279,6 +283,11 @@ impl Service {
             }
             Err(e) => self.link_error = Some(e),
         }
+    }
+
+    /// Whether the port is currently open (test and diagnostics hook).
+    pub fn link_open(&self) -> bool {
+        self.link.is_some()
     }
 
     /// One sampling pass. Never fails: each metric carries its own outcome.
@@ -596,6 +605,44 @@ impl Service {
         t
     }
 
+    /// One link step: (re)open the port if needed, send this tick's TELEM, then drain what the
+    /// Flipper sent back into the wire log. Returns whether a TELEM went out. Safe to call with
+    /// no port configured or no device attached: it just returns false and keeps the error.
+    pub fn pump_link(&mut self, s: &Snapshot) -> bool {
+        let went = self.publish(s);
+        if went {
+            self.dropped = false;
+        }
+        // A read error means the device went away even if a write was still accepted by the
+        // driver: drop the handle so the next tick reopens it instead of writing into the void.
+        if self
+            .link
+            .as_ref()
+            .map(|l| l.read_error.is_some())
+            .unwrap_or(false)
+        {
+            self.link = None;
+            self.dropped = true;
+            self.log.event("read failed, port will be reopened");
+            return went;
+        }
+        if let Some(l) = self.link.as_mut() {
+            for f in l.poll() {
+                // Log the frame the Flipper actually sent (re-framed byte-exact from the
+                // CRC-verified payload), not an empty record: the device's own PING bytes are
+                // the hardware-receipt evidence.
+                match &f {
+                    Ok(i) => {
+                        let bytes = proto::build_frame(i.msg_type, &i.payload).unwrap_or_default();
+                        self.log.frame("rx", i.msg_type, &bytes);
+                    }
+                    Err(e) => self.log.event(&format!("rx parse error: {e:?}")),
+                }
+            }
+        }
+        went
+    }
+
     /// Send the current snapshot if a port is open. Returns whether it went out.
     pub fn publish(&mut self, s: &Snapshot) -> bool {
         self.ensure_link();
@@ -620,6 +667,7 @@ impl Service {
                 if let Some(mut l) = self.link.take() {
                     l.read_error = None;
                 }
+                self.dropped = true;
                 self.log.event("send failed, port will be reopened");
                 false
             }
@@ -635,27 +683,20 @@ impl Service {
         let mut reconnects = 0u64;
         loop {
             let s = self.tick();
-            if self.link.is_some() {
-                if self.publish(&s) {
+            // A configured port is serviced EVERY tick, open or not. The previous code only
+            // entered this branch while a link existed, so after one failed send (USB
+            // unplugged) publish() dropped the link and nothing ever called ensure_link()
+            // again: the companion kept sampling but never reconnected (hardware gate C13,
+            // artifacts/m2/final_20261204/live_unplug_attempt2_FAIL_*).
+            if self.cfg.com.is_some() {
+                let was_dropped = self.dropped;
+                if self.pump_link(&s) {
                     sent += 1;
+                    if was_dropped {
+                        reconnects += 1;
+                    }
                 } else {
                     send_failures += 1;
-                    reconnects += 1;
-                }
-                if let Some(l) = self.link.as_mut() {
-                    for f in l.poll() {
-                        // Log the frame the Flipper actually sent (re-framed byte-exact from
-                        // the CRC-verified payload), not an empty record: the device's own
-                        // PING bytes are the hardware-receipt evidence.
-                        match &f {
-                            Ok(i) => {
-                                let bytes =
-                                    proto::build_frame(i.msg_type, &i.payload).unwrap_or_default();
-                                self.log.frame("rx", i.msg_type, &bytes);
-                            }
-                            Err(e) => self.log.event(&format!("rx parse error: {e:?}")),
-                        }
-                    }
                 }
             }
             if let Some(d) = self.cfg.duration_ms {
@@ -1294,6 +1335,52 @@ mod tests {
         assert_eq!(at(proto::off::SRC_FLAGS), 0x3F40);
         assert_eq!(f[6 + proto::off::STRATA_STATE], 0);
         assert_eq!(*f.last().unwrap(), proto::crc8(&f[2..6 + 36]));
+    }
+
+    #[test]
+    fn a_configured_but_absent_port_is_retried_every_tick_and_never_panics() {
+        // Hardware gate C13 regression: after a lost port the loop must keep trying to reopen
+        // it. With the port permanently absent every tick must (a) not panic, (b) report the
+        // send as not delivered, (c) leave the open error visible, (d) leave the link closed.
+        let mut svc = Service::new(Config {
+            com: Some("COM99".into()),
+            duration_ms: Some(0),
+            pdh_cross_check: false,
+            ..Config::default()
+        });
+        assert!(!svc.link_open());
+        let s = full();
+        for i in 0..3 {
+            svc.link_error = None;
+            assert!(
+                !svc.pump_link(&s),
+                "tick {i}: nothing can be delivered to an absent port"
+            );
+            assert!(!svc.link_open());
+            let e = svc
+                .link_error
+                .clone()
+                .expect("the open attempt must have been retried");
+            assert!(
+                e.contains("COM99"),
+                "tick {i}: error should name the port: {e}"
+            );
+        }
+    }
+
+    #[test]
+    fn no_port_configured_means_pump_link_is_never_asked_to_open_anything() {
+        let mut svc = Service::new(Config {
+            com: None,
+            duration_ms: Some(0),
+            pdh_cross_check: false,
+            ..Config::default()
+        });
+        assert!(!svc.pump_link(&full()));
+        assert!(
+            svc.link_error.is_none(),
+            "host-only runs must not invent a link error"
+        );
     }
 
     #[test]

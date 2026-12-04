@@ -61,8 +61,9 @@ the adapter pinned by PnP id. Rules:
   unsupported and `GPUClockSpeed` returns 0 - 41 MHz nonsense.
 
 Measured at idle: **0 %** (`gpu.value: 0, source: "ADLX"`), which is consistent with an
-idle desktop. GPU utilisation under load is still **proven at idle only** - the dGPU load
-gate from §3A item 8 is open.
+idle desktop. **Load response is now proven** (2026-12-04, §9): a sustained D3D11 compute
+workload on `DEV_7590` moved ADLX utilisation from a 10 % idle median to a 96 % load median
+and back to 10 % afterwards, and the Flipper drew the swing (0 -> 97 %).
 
 ## 4. VRAM - ADLX primary, PDH/DXGI cross-checks
 
@@ -185,9 +186,53 @@ the pinned device.
 
 ## 8. Open items on this axis
 
-1. **dGPU load gate** (§3A item 8): no scriptable workload on this host stresses
-   `DEV_7590`; GPU utilisation is live but proven at idle only.
-2. **Presence bits**: until `SRC_FLAG_*` bits 8..13 are emitted, an unavailable metric
-   encodes as 0 in a partially live frame - see `docs/m2-telemetry-architecture.md` §3.
+1. ~~dGPU load gate~~ **closed 2026-12-04** - see §9.
+2. ~~Presence bits~~ **closed 2026-12-04** - emitted per metric, see
+   `docs/m2-telemetry-architecture.md` §9.
 3. **DXGI identity gap on this host**: until a host where DXGI enumerates is used, the PDH
    cross-check can only be bound by an operator-supplied instance.
+
+## 9. dGPU load gate (2026-12-04) - PASSED
+
+Closes §3A item 8 / §8 open item 1. Files: `artifacts/m2/final_20261204/gpu_load/`
+(`load_gate_report.json`, `pdh_timeline.json`, `adlx_wire.jsonl`, `gpuload_stdout.txt`);
+tooling (not shipped): `artifacts/gpu_load/{gpuload.cs,run_load_gate.ps1,analyze_load_gate.py}`.
+
+**Workload.** A plain-P/Invoke D3D11 compute loop (`gpuload.exe`, built with the .NET
+Framework `csc.exe`; no SDK on this host), 20 s, ~14,000 batches of 4 dispatches with a GPU
+fence after each batch. DXGI cannot choose an adapter here (`E_NOINTERFACE`), so a per-exe
+`GpuPreference=2` value was set in `HKCU\...\UserGpuPreferences` for `gpuload.exe` only, and
+removed afterwards; the registry before/after is identical (`registry_restored: true`, the
+five pre-existing entries untouched).
+
+**Which adapter ran it** is proven independently of ADLX: PDH `GPU Engine` counters for the
+`gpuload` pid are 100 % on LUID `0x00000000_0x00017006` (the dGPU) and 0 on both other
+LUIDs (gate L1). PDH magnitudes are not used as utilisation (Get-Counter's short window
+reports values far above 100); only the per-adapter split is used.
+
+| phase | ADLX GPU % samples (1 Hz) | median |
+|---|---|---|
+| idle (19 s) | 9, 9, 9, 10, 10, 10, 9, 10, 10, 10, 10, 10, 9, 10, 10, 11, 10, 10 | **10 %** |
+| load (20 s) | 74, 96, 96, 96, 95, 96, 96, 95, 96, 96, 97, 96, 95, 96, 97, 96, 97, 97, 97, 96 | **96 %** (+86 points) |
+| recovery (20 s) | 66, **10**, 9, 10, 9, 10, 10, 11, 11, 11, 11, ... | **10 %** (back to idle in 2 s) |
+
+(Samples are `GPUUsage` rounded by ADLX to whole percent; the first sample after tracking
+start is the documented discard, 1 warm-up discard recorded.) 59 live ADLX samples, 0
+unexpected non-live, every one sourced `ADLX` within 0..100 (L4). VRAM live in 60/60 samples,
+total constant 16,304 MiB, used 789..816 MiB (L5). Gates L1-L5: **5/5**.
+
+| item | value |
+|---|---|
+| GPU identity | `PCI\VEN_1002&DEV_7590&SUBSYS_24291458&REV_C0\6&16604BAA&0&00000009` (RX 9060 XT) |
+| ADLX runtime | 1.5.0.124 (`amdadlx64.dll`) |
+| display driver | 32.0.32029.2010 (2026-11-17 per WMI; 2026-11-19 recorded in verification §2) |
+
+Two tool bugs were found and fixed on the way and are kept, not hidden: the first run died
+with an `AccessViolationException` (`pUAVInitialCounts = (UINT*)-1`; moved to
+`gpu_load_attempt1_tool_crashed/`), then the fence query used `D3D11_QUERY_TIMESTAMP` instead
+of `EVENT` (`E_INVALIDARG`). Neither touched `pcmon`.
+
+**Device side** (same workload during a live companion run, gate C3,
+`artifacts/m2/final_20261204/live/device_live.json`): the Flipper-drawn GPU value ranged
+0 -> 97 % over 31 captures (`[0, 840, 960, 970]` x10), and every displayed tuple matched a
+frame the host transmitted.
