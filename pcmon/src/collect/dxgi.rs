@@ -106,7 +106,8 @@ type FnReleaseCom = unsafe extern "system" fn(*mut c_void) -> u32;
 // test-only rather than deleted so the measurement stays reproducible; nothing in the
 // collector depends on it.
 #[cfg(test)]
-type FnQueryInterface = unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> Hresult;
+type FnQueryInterface =
+    unsafe extern "system" fn(*mut c_void, *const Guid, *mut *mut c_void) -> Hresult;
 #[cfg(test)]
 type FnGetAdapter = unsafe extern "system" fn(*mut c_void, *mut *mut c_void) -> Hresult;
 
@@ -167,11 +168,9 @@ pub fn adapters() -> Result<Vec<Adapter>, String> {
 
     let mut out = Vec::new();
     unsafe {
-        let enum_adapters: FnEnumAdapters1 =
-            std::mem::transmute_copy::<*mut c_void, FnEnumAdapters1>(&com_slot(
-                factory,
-                VT_IDXGIFACTORY1_ENUM_ADAPTERS1,
-            ));
+        let enum_adapters: FnEnumAdapters1 = std::mem::transmute_copy::<*mut c_void, FnEnumAdapters1>(
+            &com_slot(factory, VT_IDXGIFACTORY1_ENUM_ADAPTERS1),
+        );
         let mut i = 0u32;
         loop {
             let mut adapter: *mut c_void = std::ptr::null_mut();
@@ -183,10 +182,9 @@ pub fn adapters() -> Result<Vec<Adapter>, String> {
                 i += 1;
                 continue;
             }
-            let get_desc: FnGetDesc1 = std::mem::transmute_copy::<*mut c_void, FnGetDesc1>(&com_slot(
-                adapter,
-                VT_IDXGIADAPTER1_GET_DESC1,
-            ));
+            let get_desc: FnGetDesc1 = std::mem::transmute_copy::<*mut c_void, FnGetDesc1>(
+                &com_slot(adapter, VT_IDXGIADAPTER1_GET_DESC1),
+            );
             let mut desc = std::mem::zeroed::<AdapterDesc1>();
             let dr = get_desc(adapter, &mut desc);
             if dr == 0 {
@@ -198,8 +196,9 @@ pub fn adapters() -> Result<Vec<Adapter>, String> {
                     flags: desc.flags,
                 });
             }
-            let release: FnReleaseCom =
-                std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(adapter, VT_RELEASE));
+            let release: FnReleaseCom = std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(
+                &com_slot(adapter, VT_RELEASE),
+            );
             release(adapter);
             i += 1;
         }
@@ -219,7 +218,9 @@ pub fn find(want_device_id: u32) -> Result<Adapter, String> {
         .ok_or_else(|| {
             format!(
                 "no DXGI adapter with DeviceId 0x{want_device_id:04X}; saw {:?}",
-                list.iter().map(|a| format!("{:04X}", a.device_id)).collect::<Vec<_>>()
+                list.iter()
+                    .map(|a| format!("{:04X}", a.device_id))
+                    .collect::<Vec<_>>()
             )
         })
 }
@@ -264,7 +265,10 @@ mod tests {
             if let Some(f) = dxgi.fn_ptr::<FnCreateFactory1>("CreateDXGIFactory") {
                 let mut p: *mut c_void = std::ptr::null_mut();
                 let hr = f(&IID_IDXGIFACTORY, &mut p);
-                eprintln!("CreateDXGIFactory(IID_IDXGIFactory) -> 0x{hr:08X} null={}", p.is_null());
+                eprintln!(
+                    "CreateDXGIFactory(IID_IDXGIFactory) -> 0x{hr:08X} null={}",
+                    p.is_null()
+                );
             } else {
                 eprintln!("CreateDXGIFactory export missing");
             }
@@ -277,9 +281,15 @@ mod tests {
                 ] {
                     let mut p: *mut c_void = std::ptr::null_mut();
                     let hr = f(iid, &mut p);
-                    eprintln!("CreateDXGIFactory1({name}) -> 0x{hr:08X} null={}", p.is_null());
+                    eprintln!(
+                        "CreateDXGIFactory1({name}) -> 0x{hr:08X} null={}",
+                        p.is_null()
+                    );
                     if !p.is_null() {
-                        let release: FnReleaseCom = std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(p, VT_RELEASE));
+                        let release: FnReleaseCom =
+                            std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(
+                                p, VT_RELEASE,
+                            ));
                         release(p);
                     }
                 }
@@ -289,9 +299,14 @@ mod tests {
             if let Some(f) = dxgi.fn_ptr::<FnCreateFactory2>("CreateDXGIFactory2") {
                 let mut p: *mut c_void = std::ptr::null_mut();
                 let hr = f(0, &IID_IDXGIFACTORY2, &mut p);
-                eprintln!("CreateDXGIFactory2(0, IID_IDXGIFactory2) -> 0x{hr:08X} null={}", p.is_null());
+                eprintln!(
+                    "CreateDXGIFactory2(0, IID_IDXGIFactory2) -> 0x{hr:08X} null={}",
+                    p.is_null()
+                );
                 if !p.is_null() {
-                    let release: FnReleaseCom = std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(p, VT_RELEASE));
+                    let release: FnReleaseCom = std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(
+                        &com_slot(p, VT_RELEASE),
+                    );
                     release(p);
                 }
             } else {
@@ -328,7 +343,10 @@ mod tests {
                 &mut ctx,
             )
         };
-        eprintln!("D3D11CreateDevice(HARDWARE) -> 0x{hr:08X} null={}", device.is_null());
+        eprintln!(
+            "D3D11CreateDevice(HARDWARE) -> 0x{hr:08X} null={}",
+            device.is_null()
+        );
         if device.is_null() {
             return;
         }
@@ -343,16 +361,24 @@ mod tests {
                 std::mem::transmute_copy::<*mut c_void, FnQueryInterface>(&com_slot(device, 0));
             let mut gdi: *mut c_void = std::ptr::null_mut();
             let r = qi(device, &IID_IDXGIDEVICE, &mut gdi);
-            eprintln!("ID3D11Device::QueryInterface(IDXGIDevice) -> 0x{r:08X} null={}", gdi.is_null());
+            eprintln!(
+                "ID3D11Device::QueryInterface(IDXGIDevice) -> 0x{r:08X} null={}",
+                gdi.is_null()
+            );
             if !gdi.is_null() {
-                let get_adapter: FnGetAdapter =
-                    std::mem::transmute_copy::<*mut c_void, FnGetAdapter>(&com_slot(gdi, VT_IDXGIDEVICE_GET_ADAPTER));
+                let get_adapter: FnGetAdapter = std::mem::transmute_copy::<*mut c_void, FnGetAdapter>(
+                    &com_slot(gdi, VT_IDXGIDEVICE_GET_ADAPTER),
+                );
                 let mut adapter: *mut c_void = std::ptr::null_mut();
                 let r2 = get_adapter(gdi, &mut adapter);
-                eprintln!("IDXGIDevice::GetAdapter -> 0x{r2:08X} null={}", adapter.is_null());
+                eprintln!(
+                    "IDXGIDevice::GetAdapter -> 0x{r2:08X} null={}",
+                    adapter.is_null()
+                );
                 if !adapter.is_null() {
-                    let get_desc1: FnGetDesc1 =
-                        std::mem::transmute_copy::<*mut c_void, FnGetDesc1>(&com_slot(adapter, VT_IDXGIADAPTER1_GET_DESC1));
+                    let get_desc1: FnGetDesc1 = std::mem::transmute_copy::<*mut c_void, FnGetDesc1>(
+                        &com_slot(adapter, VT_IDXGIADAPTER1_GET_DESC1),
+                    );
                     let mut desc = std::mem::zeroed::<AdapterDesc1>();
                     let r3 = get_desc1(adapter, &mut desc);
                     eprintln!("IDXGIAdapter1::GetDesc1 -> 0x{r3:08X}");
@@ -363,21 +389,25 @@ mod tests {
                         desc.dedicated_video_memory / (1024 * 1024),
                         desc.adapter_luid.pdh_instance()
                     );
-                    let release: FnReleaseCom =
-                        std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(adapter, VT_RELEASE));
+                    let release: FnReleaseCom = std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(
+                        &com_slot(adapter, VT_RELEASE),
+                    );
                     release(adapter);
                 }
-                let release: FnReleaseCom =
-                    std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(gdi, VT_RELEASE));
+                let release: FnReleaseCom = std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(
+                    &com_slot(gdi, VT_RELEASE),
+                );
                 release(gdi);
             }
             if !ctx.is_null() {
-                let release: FnReleaseCom =
-                    std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(ctx, VT_RELEASE));
+                let release: FnReleaseCom = std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(
+                    &com_slot(ctx, VT_RELEASE),
+                );
                 release(ctx);
             }
-            let release: FnReleaseCom =
-                std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(device, VT_RELEASE));
+            let release: FnReleaseCom = std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(
+                &com_slot(device, VT_RELEASE),
+            );
             release(device);
         }
     }
@@ -403,10 +433,14 @@ mod tests {
         if let Some(f) = f1 {
             let mut p: *mut c_void = std::ptr::null_mut();
             let hr = unsafe { f(&IID_IDXGIFACTORY1, &mut p) };
-            println!("CreateDXGIFactory1 -> 0x{hr:08X}, ptr null = {}", p.is_null());
+            println!(
+                "CreateDXGIFactory1 -> 0x{hr:08X}, ptr null = {}",
+                p.is_null()
+            );
             if !p.is_null() {
-                let release: FnReleaseCom =
-                    unsafe { std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(p, VT_RELEASE)) };
+                let release: FnReleaseCom = unsafe {
+                    std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(p, VT_RELEASE))
+                };
                 unsafe { release(p) };
             }
         }
@@ -420,10 +454,14 @@ mod tests {
             };
             let mut p: *mut c_void = std::ptr::null_mut();
             let hr = unsafe { f(&base, &mut p) };
-            println!("CreateDXGIFactory(base) -> 0x{hr:08X}, ptr null = {}", p.is_null());
+            println!(
+                "CreateDXGIFactory(base) -> 0x{hr:08X}, ptr null = {}",
+                p.is_null()
+            );
             if !p.is_null() {
-                let release: FnReleaseCom =
-                    unsafe { std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(p, VT_RELEASE)) };
+                let release: FnReleaseCom = unsafe {
+                    std::mem::transmute_copy::<*mut c_void, FnReleaseCom>(&com_slot(p, VT_RELEASE))
+                };
                 unsafe { release(p) };
             }
         }
@@ -438,7 +476,10 @@ mod tests {
 
     #[test]
     fn pdh_instance_format_matches_the_measured_name() {
-        let l = Luid { low: 0x000159e1, high: 0 };
+        let l = Luid {
+            low: 0x000159e1,
+            high: 0,
+        };
         // Measured name from PdhExpandCounterPathW on this host.
         assert_eq!(l.pdh_instance(), "luid_0x00000000_0x000159E1_phys_0");
         assert!(crate::collect::pdh::instance_matches(
@@ -457,12 +498,23 @@ mod tests {
                 assert_eq!(a.vendor_id, 0x1002, "unexpected vendor");
                 // ADLX reports 16304 MiB TotalVRAM for this card; DXGI must be in the
                 // same ballpark for the capacity cross-check to mean anything.
-                assert!(a.dedicated_video_mib > 8 * 1024, "suspicious capacity: {}", a.dedicated_video_mib);
-                assert_ne!(a.luid.low | a.luid.high, 0, "zero LUID cannot identify anything");
+                assert!(
+                    a.dedicated_video_mib > 8 * 1024,
+                    "suspicious capacity: {}",
+                    a.dedicated_video_mib
+                );
+                assert_ne!(
+                    a.luid.low | a.luid.high,
+                    0,
+                    "zero LUID cannot identify anything"
+                );
             }
             Err(e) => {
                 eprintln!("DXGI unavailable on this host: {e}");
-                assert!(e.contains("HRESULT") || e.contains("no DXGI adapter"), "failure must name a cause: {e}");
+                assert!(
+                    e.contains("HRESULT") || e.contains("no DXGI adapter"),
+                    "failure must name a cause: {e}"
+                );
             }
         }
     }

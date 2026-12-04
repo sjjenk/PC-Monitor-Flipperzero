@@ -1,0 +1,712 @@
+{
+  "generated_utc": "2026-12-04T04:01:50.121173+00:00",
+  "plan": {
+    "idle_s": 15,
+    "load_s": 20,
+    "recovery_s": 20,
+    "batch": 4
+  },
+  "gpuload_pid": 19152,
+  "registry_restored": true,
+  "identity": "PCI\\VEN_1002&DEV_7590&SUBSYS_24291458&REV_C0\\6&16604BAA&0&00000009",
+  "adlx_version": "1.5.0.124",
+  "medians": {
+    "idle": 10.0,
+    "load": 96.0,
+    "recovery": 10.0
+  },
+  "series": [
+    {
+      "t_rel_load_start": -18.97,
+      "phase": "idle",
+      "gpu_pct": null,
+      "gpu_live": false,
+      "gpu_reason": "warming-up",
+      "vram": [
+        792,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -17.97,
+      "phase": "idle",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -16.97,
+      "phase": "idle",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -15.97,
+      "phase": "idle",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -14.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -13.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -12.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -11.97,
+      "phase": "idle",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -10.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -9.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -8.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -7.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -6.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -5.97,
+      "phase": "idle",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -4.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -3.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -2.95,
+      "phase": "idle",
+      "gpu_pct": 11.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -1.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": -0.97,
+      "phase": "idle",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 0.03,
+      "phase": "load",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 1.03,
+      "phase": "load",
+      "gpu_pct": 74.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 2.03,
+      "phase": "load",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 3.03,
+      "phase": "load",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 4.03,
+      "phase": "load",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 5.03,
+      "phase": "load",
+      "gpu_pct": 95.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 6.03,
+      "phase": "load",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 7.03,
+      "phase": "load",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 8.03,
+      "phase": "load",
+      "gpu_pct": 95.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 9.03,
+      "phase": "load",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 10.03,
+      "phase": "load",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 11.03,
+      "phase": "load",
+      "gpu_pct": 97.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 12.03,
+      "phase": "load",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 13.03,
+      "phase": "load",
+      "gpu_pct": 95.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 14.03,
+      "phase": "load",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 15.03,
+      "phase": "load",
+      "gpu_pct": 97.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 16.03,
+      "phase": "load",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 17.03,
+      "phase": "load",
+      "gpu_pct": 97.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 18.03,
+      "phase": "load",
+      "gpu_pct": 97.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 19.03,
+      "phase": "load",
+      "gpu_pct": 97.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 20.03,
+      "phase": "recovery",
+      "gpu_pct": 96.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        798,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 21.05,
+      "phase": "recovery",
+      "gpu_pct": 66.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 22.03,
+      "phase": "recovery",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 23.03,
+      "phase": "recovery",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 24.03,
+      "phase": "recovery",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 25.03,
+      "phase": "recovery",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 26.03,
+      "phase": "recovery",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        789,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 27.03,
+      "phase": "recovery",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        816,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 28.03,
+      "phase": "recovery",
+      "gpu_pct": 11.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        816,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 29.03,
+      "phase": "recovery",
+      "gpu_pct": 11.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        816,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 30.03,
+      "phase": "recovery",
+      "gpu_pct": 11.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 31.03,
+      "phase": "recovery",
+      "gpu_pct": 11.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 32.03,
+      "phase": "recovery",
+      "gpu_pct": 11.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 33.03,
+      "phase": "recovery",
+      "gpu_pct": 11.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 34.03,
+      "phase": "recovery",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 35.03,
+      "phase": "recovery",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 36.03,
+      "phase": "recovery",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 37.03,
+      "phase": "recovery",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 38.03,
+      "phase": "recovery",
+      "gpu_pct": 9.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 39.03,
+      "phase": "recovery",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    },
+    {
+      "t_rel_load_start": 40.03,
+      "phase": "recovery",
+      "gpu_pct": 10.0,
+      "gpu_live": true,
+      "gpu_reason": null,
+      "vram": [
+        790,
+        16304
+      ]
+    }
+  ],
+  "pdh_gpuload_engine_by_luid": {
+    "0x00000000_0x00017006": 2055060.7712139625
+  },
+  "gates": [
+    {
+      "name": "L1 workload ran on the pinned dGPU (PDH per-pid split, independent of ADLX)",
+      "ok": true,
+      "detail": "gpuload engine counters summed over the run: dGPU 0x00000000_0x00017006 = 2055061, every other adapter = 0 ({'0x00000000_0x00017006': 2055060.7712139625})"
+    },
+    {
+      "name": "L2 ADLX GPU utilisation rises >= 10 points under load",
+      "ok": true,
+      "detail": "idle median 10.0 % (n=18), load median 96.0 % (n=16), delta 86.0 points"
+    },
+    {
+      "name": "L3 ADLX returns toward idle after the load",
+      "ok": true,
+      "detail": "recovery median 10.0 % (n=17) vs idle median 10.0 %"
+    },
+    {
+      "name": "L4 every non-warm-up ADLX sample is live, sourced ADLX and within 0..100",
+      "ok": true,
+      "detail": "59 live samples, 0 unexpected non-live ([]), warm-up discards 1"
+    },
+    {
+      "name": "L5 VRAM live every sample, total constant, used <= total",
+      "ok": true,
+      "detail": "60/60 live, totals [16304], used min/max 789/816 MiB"
+    }
+  ],
+  "passed": 5,
+  "total": 5
+}

@@ -116,10 +116,15 @@ impl Snapshot {
     }
 
     pub fn live_count(&self) -> usize {
-        [self.cpu.available, self.ram.available, self.gpu.available, self.vram.available]
-            .iter()
-            .filter(|a| **a)
-            .count()
+        [
+            self.cpu.available,
+            self.ram.available,
+            self.gpu.available,
+            self.vram.available,
+        ]
+        .iter()
+        .filter(|a| **a)
+        .count()
     }
 
     /// True when no metric is available: the frame that goes out is then exactly the
@@ -225,7 +230,8 @@ mod tests {
             source: Source::Adlx,
         };
         assert_eq!(metric(&live, |v| (v * 10.0) as u16).value, Some(125));
-        let down: Availability<f64> = Availability::Down(crate::availability::Unavailable::WarmingUp);
+        let down: Availability<f64> =
+            Availability::Down(crate::availability::Unavailable::WarmingUp);
         let m = metric(&down, |v| v as u16);
         assert!(!m.available);
         assert_eq!(m.reason.as_deref(), Some("warming-up"));
@@ -253,7 +259,10 @@ mod tests {
         let j = s.to_json();
         assert!(j.contains("\"value\": [979, 16304]"), "{j}");
         assert!(j.contains("\"value\": [14069, 31910]"), "{j}");
-        assert!(!j.contains("(979, 16304)"), "tuple Debug leaked into JSON: {j}");
+        assert!(
+            !j.contains("(979, 16304)"),
+            "tuple Debug leaked into JSON: {j}"
+        );
         // Every backslash inside a JSON string must be doubled.
         assert!(j.contains("PCI\\\\VEN_1002"), "{j}");
         assert!(j.contains("\\\\GPU Adapter Memory"), "{j}");

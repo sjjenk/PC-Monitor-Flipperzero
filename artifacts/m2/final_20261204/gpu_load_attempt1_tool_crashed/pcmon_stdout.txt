@@ -1,0 +1,5 @@
+pcmon sample - ADLX open, DXGI unavailable (CreateDXGIFactory1 HRESULT 0x80004002), PDH cross-check active
+ticks 60 - sent 0 - send failures 0 - reconnects 0
+final: cpu 6.2.% | ram 12562/31910 MiB | gpu 9.% | vram 790/16304 MiB
+adapter: PCI\VEN_1002&DEV_7590&SUBSYS_24291458&REV_C0\6&16604BAA&0&00000009
+wrote artifacts\m2\final_20261204\gpu_load\adlx_summary.json

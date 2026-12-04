@@ -103,6 +103,9 @@ mod tests {
         }
         // reset() must re-arm the discard.
         c.reset();
-        assert!(matches!(c.sample(&mut a), Availability::Down(Unavailable::WarmingUp)));
+        assert!(matches!(
+            c.sample(&mut a),
+            Availability::Down(Unavailable::WarmingUp)
+        ));
     }
 }

@@ -1,0 +1,128 @@
+{
+  "mode": "inject",
+  "generated_utc": "2026-12-04T04:11:07.649417+00:00",
+  "checks": [
+    {
+      "name": "I0 capture chain reads the app's own draw state",
+      "ok": true,
+      "detail": "first dump 23"
+    },
+    {
+      "name": "I0b reached screen 1 style 1 through real taps",
+      "ok": true,
+      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 1, 'actions': 15}"
+    },
+    {
+      "name": "C1/C7 all four metrics shown as numbers, style 1",
+      "ok": true,
+      "detail": "state {'cpu': (1, 125), 'ram': (1, 14069), 'gpu': (1, 615), 'vram': (1, 980), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 1}, text ['13', '44', '62', '6']"
+    },
+    {
+      "name": "C5a valid 0% CPU shown as 0 not --",
+      "ok": true,
+      "detail": "CPU='0', others ['44', '62', '6']"
+    },
+    {
+      "name": "C5b valid 0% GPU shown as 0 not --",
+      "ok": true,
+      "detail": "GPU='0', others ['13', '44', '6']"
+    },
+    {
+      "name": "C6 CPU absent shows -- while the other three stay live",
+      "ok": true,
+      "detail": "CPU='--' (garbage bytes were on the wire), others ['44', '62', '6'], state {'cpu': (0, 777), 'ram': (1, 14069), 'gpu': (1, 615), 'vram': (1, 980), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 1}"
+    },
+    {
+      "name": "C6 RAM absent shows -- while the other three stay live",
+      "ok": true,
+      "detail": "RAM='--' (garbage bytes were on the wire), others ['13', '62', '6'], state {'cpu': (1, 125), 'ram': (0, 111), 'gpu': (1, 615), 'vram': (1, 980), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 1}"
+    },
+    {
+      "name": "C6 GPU absent shows -- while the other three stay live",
+      "ok": true,
+      "detail": "GPU='--' (garbage bytes were on the wire), others ['13', '44', '6'], state {'cpu': (1, 125), 'ram': (1, 14069), 'gpu': (0, 777), 'vram': (1, 980), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 1}"
+    },
+    {
+      "name": "C6 VRAM absent shows -- while the other three stay live",
+      "ok": true,
+      "detail": "VRAM='--' (garbage bytes were on the wire), others ['13', '44', '62'], state {'cpu': (1, 125), 'ram': (1, 14069), 'gpu': (1, 615), 'vram': (0, 333), 'tok': (0, 0), 'disk': (0, 0), 'strata_down': 1, 'link': 1}"
+    },
+    {
+      "name": "I1 0xFFFF in every field is rejected (M2 frame)",
+      "ok": true,
+      "detail": "text ['--', '--', '--', '--']"
+    },
+    {
+      "name": "I2 legacy frame (no M2 bit) keeps its M5b reading",
+      "ok": true,
+      "detail": "text ['42', '38', '38', '77']"
+    },
+    {
+      "name": "I3 reached style 2 through real taps",
+      "ok": true,
+      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 2, 'actions': 16}"
+    },
+    {
+      "name": "C8 style 2 shows used/total for RAM and VRAM",
+      "ok": false,
+      "detail": "RAM '14/31' = 14.0 of 31.0 GiB for injected 14069/31910 MiB (13.74/31.2, integer rung); VRAM '1/15.9' is not a used/total GiB ratio"
+    },
+    {
+      "name": "C8b style 2 keeps CPU/GPU as percentages",
+      "ok": true,
+      "detail": "CPU='13' GPU='62'"
+    },
+    {
+      "name": "I4 reached style 3 through real taps",
+      "ok": true,
+      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 3, 'actions': 20}"
+    },
+    {
+      "name": "C9 style 3 draws four circular indicators with the live numbers",
+      "ok": true,
+      "detail": "representations {'CPU': 'pie', 'RAM': 'pie', 'GPU': 'pie', 'VRAM': 'pie'}, CPU='13' GPU='62'"
+    },
+    {
+      "name": "U9a UP walks 1->3->2->1 (previous, wraps) and DOWN walks next",
+      "ok": false,
+      "detail": "start 3, observed [2, 1, 3, 2, 1, 2], expected [2, 1, 3, 1, 2, 3]"
+    },
+    {
+      "name": "U9b one consumed action per tap (6 taps)",
+      "ok": false,
+      "detail": "down: PING[2] 23->26; down: PING[2] 26->30"
+    },
+    {
+      "name": "U9c LEFT/RIGHT switch screens, style preserved",
+      "ok": true,
+      "detail": "view 1->2->1, style 2->2->2"
+    },
+    {
+      "name": "U9d OK still emits REQ_SCAN, one action consumed",
+      "ok": true,
+      "detail": "REQ_SCAN=True, PING[2] 33->34"
+    },
+    {
+      "name": "I5 reached the Strata screen",
+      "ok": true,
+      "detail": "PING {'view': 2, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 1, 'actions': 36}"
+    },
+    {
+      "name": "C11 Strata screen stays -- everywhere while system VRAM/GPU/CPU/RAM are live",
+      "ok": true,
+      "detail": "Strata cells {'GEN': '--', 'GPU': '--', 'VRAM': '--', 'RAM': '--', 'MODEL': '--', 'RD': '--', 'WR': '--'}, header tag ['down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down', 'down'], system state vram_ok=(1, 980), strata_down=1"
+    },
+    {
+      "name": "C12a PING reports all four metrics unavailable after the stale timeout",
+      "ok": true,
+      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 1, 'style': 1, 'actions': 37}"
+    },
+    {
+      "name": "C13a telemetry resumes on the next valid frame (PING NO_DATA clears)",
+      "ok": true,
+      "detail": "PING {'view': 1, 'dtr': 1, 'dual': 1, 'host_seen': 1, 'no_data': 0, 'style': 1, 'actions': 37}"
+    }
+  ],
+  "passed": 21,
+  "total": 24
+}

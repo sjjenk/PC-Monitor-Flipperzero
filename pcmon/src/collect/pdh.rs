@@ -13,7 +13,7 @@
 //!   `GPU Adapter Memory` instances, whose names carry the adapter LUID.
 
 use crate::collect::dxgi::Luid;
-use crate::win::{Dll, wide};
+use crate::win::{wide, Dll};
 use std::ffi::c_void;
 
 pub const GPU_MEMORY_OBJECT: &str = "GPU Adapter Memory";
@@ -67,7 +67,8 @@ struct FmtCounterValue {
 }
 
 type FnOpenQuery = unsafe extern "system" fn(*const u16, usize, *mut *mut c_void) -> u32;
-type FnAddCounter = unsafe extern "system" fn(*mut c_void, *const u16, u32, *mut *mut c_void) -> u32;
+type FnAddCounter =
+    unsafe extern "system" fn(*mut c_void, *const u16, u32, *mut *mut c_void) -> u32;
 type FnCollect = unsafe extern "system" fn(*mut c_void) -> u32;
 type FnFormat = unsafe extern "system" fn(*mut c_void, u32, *mut u32, *mut FmtCounterValue) -> u32;
 type FnCloseQuery = unsafe extern "system" fn(*mut c_void) -> u32;
@@ -139,7 +140,9 @@ impl Query {
         let mut counter: *mut c_void = std::ptr::null_mut();
         let status = unsafe { (self.add)(self.handle, w.as_ptr(), 0, &mut counter) };
         if status != PDH_STATUS_OK || counter.is_null() {
-            return Err(format!("PdhAddEnglishCounterW({path}) status 0x{status:08X}"));
+            return Err(format!(
+                "PdhAddEnglishCounterW({path}) status 0x{status:08X}"
+            ));
         }
         self.counters.push((counter, path.to_string()));
         Ok(self.counters.len() - 1)
@@ -167,13 +170,21 @@ impl Query {
         };
         let mut err_count = 0u32;
         let status = unsafe {
-            (self.format)(*counter, PDH_FMT_DOUBLE | PDH_FMT_NOCAP100, &mut err_count, &mut out)
+            (self.format)(
+                *counter,
+                PDH_FMT_DOUBLE | PDH_FMT_NOCAP100,
+                &mut err_count,
+                &mut out,
+            )
         };
         if status != PDH_STATUS_OK {
             return Err(format!("{path}: format status {}", pdh_status(status)));
         }
         if out.status != PDH_STATUS_OK && out.status != PDH_CSTATUS_VALID_DATA {
-            return Err(format!("{path}: counter invalid {}", pdh_status(out.status)));
+            return Err(format!(
+                "{path}: counter invalid {}",
+                pdh_status(out.status)
+            ));
         }
         Ok((path.clone(), out.value))
     }
@@ -357,7 +368,10 @@ fn parse_msz(buf: &[u16]) -> Vec<String> {
 
 /// Counter path for an adapter's dedicated-VRAM usage, given its LUID.
 pub fn dedicated_usage_path(luid: &Luid) -> String {
-    format!("\\{GPU_MEMORY_OBJECT}({})\\{DEDICATED_USAGE}", luid.pdh_instance())
+    format!(
+        "\\{GPU_MEMORY_OBJECT}({})\\{DEDICATED_USAGE}",
+        luid.pdh_instance()
+    )
 }
 
 /// The instance name inside a counter path, or `None` for a single-instance path.
@@ -401,8 +415,8 @@ impl AdapterCounters {
         // (`ERROR_INVALID_ARGUMENT`) for all three render nodes. Adding such a path would
         // fill the evidence with a counter error and hide the real fact - this provider
         // has no capacity counter - so the absence is stated instead.
-        let sizes =
-            Query::expand(&format!("\\{GPU_MEMORY_OBJECT}(*)\\{DEDICATED_SIZE}")).unwrap_or_default();
+        let sizes = Query::expand(&format!("\\{GPU_MEMORY_OBJECT}(*)\\{DEDICATED_SIZE}"))
+            .unwrap_or_default();
         let listed: Vec<String> = usage
             .iter()
             .filter_map(|p| instance_of_path(p).map(str::to_string))
@@ -414,14 +428,22 @@ impl AdapterCounters {
         };
         match target_instance {
             Some(t) => {
-                let u: Vec<String> = usage.iter().filter(|p| instance_matches(p, t)).cloned().collect();
+                let u: Vec<String> = usage
+                    .iter()
+                    .filter(|p| instance_matches(p, t))
+                    .cloned()
+                    .collect();
                 if u.is_empty() {
                     return Err(format!(
                         "{t}: no PDH instance matched; available: {}",
                         listed.join(", ")
                     ));
                 }
-                let s: Vec<String> = sizes.iter().filter(|p| instance_matches(p, t)).cloned().collect();
+                let s: Vec<String> = sizes
+                    .iter()
+                    .filter(|p| instance_matches(p, t))
+                    .cloned()
+                    .collect();
                 let note = if capacity_note.is_empty() {
                     format!("bound by adapter identity: {t}")
                 } else {
@@ -436,10 +458,16 @@ impl AdapterCounters {
             None => Ok(AdapterCounters {
                 usage_paths: usage,
                 size_paths: sizes,
-                note: format!("{} instances enumerated ({}), no adapter identity{}",
+                note: format!(
+                    "{} instances enumerated ({}), no adapter identity{}",
                     listed.len(),
                     listed.join(", "),
-                    if capacity_note.is_empty() { String::new() } else { format!("; {capacity_note}") }),
+                    if capacity_note.is_empty() {
+                        String::new()
+                    } else {
+                        format!("; {capacity_note}")
+                    }
+                ),
             }),
         }
     }
@@ -533,7 +561,10 @@ mod tests {
         // and reading that as a failure hid the whole cross-check. It means "buffer too
         // small, here is the size you need".
         assert_eq!(pdh_status(0x8000_07D2), "0x800007D2 PDH_MORE_DATA");
-        assert_eq!(pdh_status(0x8000_07D1), "0x800007D1 PDH_CSTATUS_NO_INSTANCE");
+        assert_eq!(
+            pdh_status(0x8000_07D1),
+            "0x800007D1 PDH_CSTATUS_NO_INSTANCE"
+        );
         assert_eq!(pdh_status(0xC000_0BC1), "0xC0000BC1");
     }
 
@@ -593,14 +624,21 @@ mod tests {
         // Narrowing to a known instance must keep exactly one path.
         let first = c.instances()[0].clone();
         let narrowed = pdh_discover(Some(&first)).expect("narrow by instance");
-        assert_eq!(narrowed.usage_paths.len(), 1, "instance {first} matched several");
+        assert_eq!(
+            narrowed.usage_paths.len(),
+            1,
+            "instance {first} matched several"
+        );
         assert!(narrowed.note.contains("identity"), "{}", narrowed.note);
         // A nonsense instance must fail loudly, not silently collect nothing - and the
         // message has to name the real ones, since `--pdh-instance` is typed by a human.
         match pdh_discover(Some("luid_0x00000000_0x00000000_phys_0")) {
             Err(e) => {
                 for i in c.instances() {
-                    assert!(e.contains(i.as_str()), "error must list the real instance {i}: {e}");
+                    assert!(
+                        e.contains(i.as_str()),
+                        "error must list the real instance {i}: {e}"
+                    );
                 }
             }
             Ok(_) => panic!("bogus instance must not resolve"),
@@ -616,7 +654,10 @@ mod tests {
     fn instance_matching_ignores_the_luid_hex_case() {
         // Measured: PDH answers upper-case hex in the instance name.
         let path = "\\\\BATTLE_STATION\\GPU Adapter Memory(luid_0x00000000_0x000159E1_phys_0)\\Dedicated Usage";
-        assert_eq!(instance_of_path(path), Some("luid_0x00000000_0x000159E1_phys_0"));
+        assert_eq!(
+            instance_of_path(path),
+            Some("luid_0x00000000_0x000159E1_phys_0")
+        );
         assert!(instance_matches(path, "luid_0x00000000_0x000159e1_phys_0"));
         assert!(!instance_matches(path, "luid_0x00000000_0x00017915_phys_0"));
     }
@@ -634,7 +675,10 @@ mod tests {
             // Measured on this host: no capacity counter is offered at all.
             assert!(c.note.contains("no Dedicated Size"), "{}", c.note);
             // And a hand-built path is refused, which is why it must not be built.
-            let fabricated = format!("\\{GPU_MEMORY_OBJECT}({})\\{DEDICATED_SIZE}", c.instances()[0]);
+            let fabricated = format!(
+                "\\{GPU_MEMORY_OBJECT}({})\\{DEDICATED_SIZE}",
+                c.instances()[0]
+            );
             let mut q = Query::open().expect("query");
             match q.add(&fabricated) {
                 Ok(_) => eprintln!("{fabricated} is addable after all"),
@@ -654,7 +698,10 @@ mod tests {
 
     #[test]
     fn path_uses_the_measured_instance_shape() {
-        let l = Luid { low: 0x000159e1, high: 0 };
+        let l = Luid {
+            low: 0x000159e1,
+            high: 0,
+        };
         assert_eq!(
             dedicated_usage_path(&l),
             "\\GPU Adapter Memory(luid_0x00000000_0x000159E1_phys_0)\\Dedicated Usage"
@@ -663,6 +710,9 @@ mod tests {
             instance_of_path(&dedicated_usage_path(&l)),
             Some("luid_0x00000000_0x000159E1_phys_0")
         );
-        assert_eq!(instance_of_path("\\Processor(_Total)\\% Processor Time"), Some("_Total"));
+        assert_eq!(
+            instance_of_path("\\Processor(_Total)\\% Processor Time"),
+            Some("_Total")
+        );
     }
 }

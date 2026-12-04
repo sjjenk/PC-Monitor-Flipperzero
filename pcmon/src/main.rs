@@ -11,6 +11,7 @@
 //!   --json-out artifacts/m2/host_snapshot.json --wire-log artifacts/m2/pcmon_wire.jsonl
 //!   --device DEV_7590 --device-id 0x7590
 //!   --pdh-instance luid_0x00000000_0x000159e1_phys_0 --no-pdh
+//!   --disable cpu,ram,gpu,vram   (report those metrics unavailable: hardware gate C6)
 //!
 //! `--json-out` is required for evidence runs: the M2 harness rule is that no tool may
 //! write an accepted evidence path by default.
@@ -27,7 +28,7 @@ struct Opts {
 fn parse() -> Result<Opts, String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() || args.iter().any(|a| a == "--help" || a == "-h") {
-        return Err("usage: pcmon sample|run [--com COM4] [--baud 9600] [--interval 1000] [--duration 30000] [--json-out PATH] [--wire-log PATH] [--device DEV_7590] [--device-id 0x7590] [--pdh-instance luid_...] [--no-pdh]".into());
+        return Err("usage: pcmon sample|run [--com COM4] [--baud 9600] [--interval 1000] [--duration 30000] [--json-out PATH] [--wire-log PATH] [--device DEV_7590] [--device-id 0x7590] [--pdh-instance luid_...] [--no-pdh] [--disable cpu,ram,gpu,vram]".into());
     }
     let cmd = args[0].clone();
     if cmd != "sample" && cmd != "run" {
@@ -89,6 +90,21 @@ fn parse() -> Result<Opts, String> {
             }
             "--pdh-instance" => {
                 cfg.pdh_instance = Some(get(i)?);
+                i += 2;
+            }
+            "--disable" => {
+                // Comma list of cpu,ram,gpu,vram: reported unavailable ("operator-disabled").
+                for name in get(i)?.split(',') {
+                    let n = name.trim().to_ascii_lowercase();
+                    if !["cpu", "ram", "gpu", "vram"].contains(&n.as_str()) {
+                        return Err(format!(
+                            "--disable: `{n}` is not one of cpu, ram, gpu, vram"
+                        ));
+                    }
+                    if !cfg.disable.contains(&n) {
+                        cfg.disable.push(n);
+                    }
+                }
                 i += 2;
             }
             other => return Err(format!("unrecognised option `{other}`")),

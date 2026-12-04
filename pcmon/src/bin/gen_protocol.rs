@@ -157,7 +157,12 @@ fn check_header(path: &PathBuf, gates: &mut Vec<Gate>) {
     let d = parse_defines(&text);
     // Header literals are C-style: 0xNN with a u suffix.
     let num = |name: &str| -> Option<u32> {
-        let raw = d.get(name)?.trim().trim_end_matches("ul").trim_end_matches('u').to_string();
+        let raw = d
+            .get(name)?
+            .trim()
+            .trim_end_matches("ul")
+            .trim_end_matches('u')
+            .to_string();
         if let Some(hex) = raw.strip_prefix("0x").or(raw.strip_prefix("0X")) {
             u32::from_str_radix(hex, 16).ok()
         } else {
@@ -166,7 +171,12 @@ fn check_header(path: &PathBuf, gates: &mut Vec<Gate>) {
     };
 
     let mut g = |id: &'static str, what: String, pass: bool, detail: String| {
-        gates.push(Gate { id, what, pass, detail })
+        gates.push(Gate {
+            id,
+            what,
+            pass,
+            detail,
+        })
     };
 
     g(
@@ -192,14 +202,22 @@ fn check_header(path: &PathBuf, gates: &mut Vec<Gate>) {
         "H2",
         format!("{label}: envelope sizes"),
         hdr == proto::HDR_LEN && crcl == proto::CRC_LEN,
-        format!("header hdr={hdr} crc={crcl}, rust hdr={} crc={}", proto::HDR_LEN, proto::CRC_LEN),
+        format!(
+            "header hdr={hdr} crc={crcl}, rust hdr={} crc={}",
+            proto::HDR_LEN,
+            proto::CRC_LEN
+        ),
     );
 
     g(
         "H3",
         format!("{label}: max payload"),
         num("PROTO_MAX_PAYLOAD") == Some(proto::MAX_PAYLOAD as u32),
-        format!("header {}, rust {}", num("PROTO_MAX_PAYLOAD").unwrap_or(0), proto::MAX_PAYLOAD),
+        format!(
+            "header {}, rust {}",
+            num("PROTO_MAX_PAYLOAD").unwrap_or(0),
+            proto::MAX_PAYLOAD
+        ),
     );
 
     let fields = parse_field_list(&text);
@@ -223,14 +241,21 @@ fn check_header(path: &PathBuf, gates: &mut Vec<Gate>) {
         "H5",
         format!("{label}: TELEM payload length"),
         field_sum == proto::TELEM_PAYLOAD_LEN,
-        format!("header table sums to {field_sum}, rust constant {}", proto::TELEM_PAYLOAD_LEN),
+        format!(
+            "header table sums to {field_sum}, rust constant {}",
+            proto::TELEM_PAYLOAD_LEN
+        ),
     );
 
     g(
         "H6",
         format!("{label}: STATIC payload length"),
         num("STATIC_PAYLOAD_LEN") == Some(proto::STATIC_PAYLOAD_LEN as u32),
-        format!("header {}, rust {}", num("STATIC_PAYLOAD_LEN").unwrap_or(0), proto::STATIC_PAYLOAD_LEN),
+        format!(
+            "header {}, rust {}",
+            num("STATIC_PAYLOAD_LEN").unwrap_or(0),
+            proto::STATIC_PAYLOAD_LEN
+        ),
     );
 
     let en = parse_enum(&text, "typedef enum");
@@ -246,7 +271,12 @@ fn check_header(path: &PathBuf, gates: &mut Vec<Gate>) {
         .filter(|(n, v)| en.get(*n) != Some(&(*v as u32)))
         .map(|(n, v)| format!("{n} header={:?} rust={v}", en.get(*n)))
         .collect();
-    g("H7", format!("{label}: message types"), bad.is_empty(), bad.join("; "));
+    g(
+        "H7",
+        format!("{label}: message types"),
+        bad.is_empty(),
+        bad.join("; "),
+    );
 
     let rust_flags: [(&str, u32); 8] = [
         ("SRC_FLAG_GPU_PMLOG", 0),
@@ -303,6 +333,115 @@ fn check_header(path: &PathBuf, gates: &mut Vec<Gate>) {
     );
 }
 
+/// Extract `(bit, c_macro)` pairs from the `src_flags_m2.bits` array of protocol.json.
+/// The crate has no JSON dependency on purpose, and the block is one entry per line.
+fn parse_m2_spec(text: &str) -> Option<(Vec<(u32, String)>, Option<u32>)> {
+    let at = text.find("\"src_flags_m2\"")?;
+    let block = &text[at..];
+    let end = block.find("\"compatibility\"").unwrap_or(block.len());
+    let block = &block[..end];
+    let mut bits = Vec::new();
+    for line in block.lines() {
+        let Some(m) = line.find("\"c_macro\": \"SRC_M2_") else {
+            continue;
+        };
+        let name_start = m + "\"c_macro\": \"".len();
+        let name_end = line[name_start..].find('"')? + name_start;
+        let bit_at = line.find("\"bit\":")? + "\"bit\":".len();
+        let digits: String = line[bit_at..]
+            .trim_start()
+            .chars()
+            .take_while(|c| c.is_ascii_digit())
+            .collect();
+        bits.push((digits.parse().ok()?, line[name_start..name_end].to_string()));
+    }
+    let width = block.find("\"width_bits\":").and_then(|i| {
+        let d: String = block[i + "\"width_bits\":".len()..]
+            .trim_start()
+            .chars()
+            .take_while(|c| c.is_ascii_digit())
+            .collect();
+        d.parse().ok()
+    });
+    Some((bits, width))
+}
+
+/// Gates for the additive M2 availability extension: the JSON block must agree with
+/// `proto::src_m2`, and the frozen headers must not mention it (they are not modified).
+fn check_m2_extension(headers: &[PathBuf], gates: &mut Vec<Gate>) {
+    let spec_path = "protocol/v1/protocol.json";
+    let text = std::fs::read_to_string(spec_path).unwrap_or_default();
+    let want: Vec<(u32, String)> = vec![
+        (8, "SRC_M2_CPU_PRESENT".into()),
+        (9, "SRC_M2_RAM_PRESENT".into()),
+        (10, "SRC_M2_GPU_PRESENT".into()),
+        (11, "SRC_M2_VRAM_PRESENT".into()),
+        (12, "SRC_M2_GPU_ADLX".into()),
+        (13, "SRC_M2_VRAM_ADLX".into()),
+    ];
+    let rust_mask = want.iter().fold(0u16, |m, (b, _)| m | (1u16 << b));
+    let parsed = parse_m2_spec(&text);
+    let (bits_ok, width_ok, detail) = match &parsed {
+        None => (
+            false,
+            false,
+            "protocol.json has no src_flags_m2 block".to_string(),
+        ),
+        Some((bits, width)) => (
+            *bits == want,
+            *width == Some(16),
+            format!("spec bits {bits:?}, width_bits {width:?}"),
+        ),
+    };
+    gates.push(Gate {
+        id: "M2a",
+        what: "protocol.json src_flags_m2 bits 8..13 and macro names".into(),
+        pass: bits_ok,
+        detail,
+    });
+    gates.push(Gate {
+        id: "M2b",
+        what: "protocol.json src_flags_m2 declares a 16-bit field".into(),
+        pass: width_ok,
+        detail: format!("width_bits {:?}", parsed.as_ref().and_then(|p| p.1)),
+    });
+    gates.push(Gate {
+        id: "M2c",
+        what: "proto.rs src_m2 constants equal the spec bits".into(),
+        pass: rust_mask == proto::src_m2::ALL
+            && proto::src_m2::CPU_PRESENT == 1 << 8
+            && proto::src_m2::RAM_PRESENT == 1 << 9
+            && proto::src_m2::GPU_PRESENT == 1 << 10
+            && proto::src_m2::VRAM_PRESENT == 1 << 11
+            && proto::src_m2::GPU_ADLX == 1 << 12
+            && proto::src_m2::VRAM_ADLX == 1 << 13,
+        detail: format!(
+            "rust ALL {:#06x}, spec mask {:#06x}",
+            proto::src_m2::ALL,
+            rust_mask
+        ),
+    });
+    let touched: Vec<String> = headers
+        .iter()
+        .filter(|p| {
+            std::fs::read_to_string(p)
+                .map(|t| t.contains("SRC_M2_"))
+                .unwrap_or(true)
+        })
+        .map(|p| p.display().to_string())
+        .collect();
+    gates.push(Gate {
+        id: "M2d",
+        what: "frozen proto.h copies do not define any SRC_M2_ macro".into(),
+        pass: touched.is_empty(),
+        detail: if touched.is_empty() {
+            "headers untouched by the extension".into()
+        } else {
+            format!("found in {touched:?}")
+        },
+    });
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let check = args.iter().any(|a| a == "--check");
@@ -322,7 +461,9 @@ fn main() {
         .collect();
     if paths.is_empty() {
         // Both frozen copies, by default.
-        paths.push(PathBuf::from("flipper/applications_user/pc_monitor/proto.h"));
+        paths.push(PathBuf::from(
+            "flipper/applications_user/pc_monitor/proto.h",
+        ));
         paths.push(PathBuf::from("flipper/applications_user/cdc_probe/proto.h"));
     }
 
@@ -348,6 +489,8 @@ fn main() {
             },
         });
     }
+
+    check_m2_extension(&paths, &mut gates);
 
     let passed = gates.iter().filter(|g| g.pass).count();
     for g in &gates {

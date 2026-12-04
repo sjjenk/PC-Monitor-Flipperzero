@@ -125,7 +125,8 @@ pub mod src_m2 {
     pub const GPU_ADLX: u16 = 1 << 12;
     pub const VRAM_ADLX: u16 = 1 << 13;
     /// Everything the M2 extension can set below the frozen low byte.
-    pub const ALL: u16 = CPU_PRESENT | RAM_PRESENT | GPU_PRESENT | VRAM_PRESENT | GPU_ADLX | VRAM_ADLX;
+    pub const ALL: u16 =
+        CPU_PRESENT | RAM_PRESENT | GPU_PRESENT | VRAM_PRESENT | GPU_ADLX | VRAM_ADLX;
     /// The four per-metric presence bits.
     pub const PRESENCE: u16 = CPU_PRESENT | RAM_PRESENT | GPU_PRESENT | VRAM_PRESENT;
     /// The two source bits (informational).
@@ -387,9 +388,8 @@ impl Telem {
     pub fn to_payload(&self) -> Vec<u8> {
         let mut p = vec![0u8; TELEM_PAYLOAD_LEN];
         p[off::SEQ] = self.seq;
-        let put = |p: &mut Vec<u8>, at: usize, v: u16| {
-            p[at..at + 2].copy_from_slice(&v.to_be_bytes())
-        };
+        let put =
+            |p: &mut Vec<u8>, at: usize, v: u16| p[at..at + 2].copy_from_slice(&v.to_be_bytes());
         put(&mut p, off::CPU_X10, self.cpu_x10);
         put(&mut p, off::RAM_USED_MIB, self.ram_used_mib);
         put(&mut p, off::RAM_TOTAL_MIB, self.ram_total_mib);
@@ -505,8 +505,18 @@ mod tests {
         assert_eq!(TELEM_PAYLOAD_LEN + OVERHEAD, 43);
         assert_eq!(STATIC_PAYLOAD_LEN + OVERHEAD, 51);
         assert_eq!(MAX_FRAME, 71);
-        assert_eq!(build_frame(msg::TELEM, &Telem::default().to_payload()).unwrap().len(), 43);
-        assert_eq!(build_frame(msg::STATIC, &[0u8; STATIC_PAYLOAD_LEN]).unwrap().len(), 51);
+        assert_eq!(
+            build_frame(msg::TELEM, &Telem::default().to_payload())
+                .unwrap()
+                .len(),
+            43
+        );
+        assert_eq!(
+            build_frame(msg::STATIC, &[0u8; STATIC_PAYLOAD_LEN])
+                .unwrap()
+                .len(),
+            51
+        );
         assert_eq!(build_frame(msg::HELLO, &[]).unwrap().len(), 7);
     }
 
@@ -592,7 +602,9 @@ mod tests {
             .filter_map(|f| f.as_ref().ok().map(|i| i.msg_type))
             .collect();
         assert_eq!(ok, vec![msg::HELLO, msg::TELEM, msg::PING]);
-        assert!(frames.iter().any(|f| matches!(f, Err(ParseError::BadMagic))));
+        assert!(frames
+            .iter()
+            .any(|f| matches!(f, Err(ParseError::BadMagic))));
         assert!(buf.is_empty(), "every byte should have been resolved");
     }
 
@@ -638,5 +650,244 @@ mod tests {
         assert_eq!(src_m2::ALL, 0x3F00);
         // The frozen low byte must stay reachable for legacy frames.
         assert_eq!(src_flag::STRATA_DOWN, 0x0040);
+    }
+
+    // ---- Phase 1: src_flags is 16 bits end to end on the wire ---------------------------
+
+    /// A TELEM whose other fields are all distinct non-zero values, so a flag word that
+    /// leaks into (or is clobbered by) a neighbour is visible in the comparison.
+    fn marked(src_flags: u16) -> Telem {
+        Telem {
+            seq: 0xA5,
+            cpu_x10: 0x0102,
+            ram_used_mib: 0x0304,
+            ram_total_mib: 0x0506,
+            gpu_gfx_x10: 0x0708,
+            gpu_memact_x10: 0x090A,
+            gpu_temp_c16: 0x0B0C,
+            vram_used_mib: 0x0D0E,
+            vram_total_mib: 0x0F10,
+            strata_state: 0x11,
+            tok_s_x10: 0x1213,
+            strata_ram_ws_mib: 0x1415,
+            strata_ram_priv_mib: 0x1617,
+            strata_gpu_x10: 0x1819,
+            strata_vram_mib: 0x1A1B,
+            strata_disk_100mib: 0x1C1D,
+            strata_rd_kibs: 0x1E1F,
+            strata_wr_kibs: 0x2021,
+            src_flags,
+        }
+    }
+
+    /// Encode -> frame -> stream parser -> decode, returning everything that was observed.
+    fn through_the_wire(t: &Telem) -> (Vec<u8>, Telem) {
+        let frame = build_frame(msg::TELEM, &t.to_payload()).unwrap();
+        let mut buf = frame.clone();
+        let mut got = parse_frames(&mut buf);
+        assert_eq!(got.len(), 1, "exactly one frame must come out");
+        assert!(buf.is_empty());
+        let inc = got.remove(0).expect("frame must parse");
+        assert_eq!(inc.msg_type, msg::TELEM);
+        (
+            frame,
+            Telem::from_payload(&inc.payload).expect("36-byte payload"),
+        )
+    }
+
+    #[test]
+    fn each_m2_bit_8_to_13_survives_alone_and_touches_nothing_else() {
+        let base = build_frame(msg::TELEM, &marked(0).to_payload()).unwrap();
+        for bit in 8..=13u16 {
+            let flags = 1u16 << bit;
+            let t = marked(flags);
+            let (frame, back) = through_the_wire(&t);
+            assert_eq!(back, t, "bit {bit} changed another field");
+            assert_eq!(back.src_flags, flags, "bit {bit} did not survive");
+            // Big-endian: bits 8..13 are the HIGH byte at payload offset 34.
+            assert_eq!(frame[6 + 34], (flags >> 8) as u8, "bit {bit} high byte");
+            assert_eq!(frame[6 + 35], 0x00, "bit {bit} must not reach the low byte");
+            // Versus a zero-flag frame only offset 34 and the CRC byte may differ.
+            let diff: Vec<usize> = (0..frame.len()).filter(|i| frame[*i] != base[*i]).collect();
+            assert_eq!(
+                diff,
+                vec![6 + 34, frame.len() - 1],
+                "bit {bit} diff {diff:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn all_six_m2_bits_together_survive() {
+        let t = marked(src_m2::ALL);
+        let (frame, back) = through_the_wire(&t);
+        assert_eq!(back, t);
+        assert_eq!(back.src_flags, 0x3F00);
+        assert_eq!((frame[6 + 34], frame[6 + 35]), (0x3F, 0x00));
+    }
+
+    #[test]
+    fn m2_bits_combined_with_every_low_bit_survive() {
+        for low in 0..=0xFFu16 {
+            for hi in [src_m2::CPU_PRESENT, src_m2::VRAM_ADLX, src_m2::ALL] {
+                let flags = hi | low;
+                let t = marked(flags);
+                let (frame, back) = through_the_wire(&t);
+                assert_eq!(back, t, "flags {flags:#06x}");
+                assert_eq!(
+                    u16::from_be_bytes([frame[6 + 34], frame[6 + 35]]),
+                    flags,
+                    "flags {flags:#06x} on the wire"
+                );
+            }
+        }
+        // The documented real-world combination: Strata down plus all four present + ADLX.
+        let flags = src_flag::STRATA_DOWN | src_m2::ALL;
+        assert_eq!(flags, 0x3F40);
+        assert_eq!(through_the_wire(&marked(flags)).1.src_flags, 0x3F40);
+    }
+
+    #[test]
+    fn every_u16_flag_value_round_trips() {
+        for flags in 0..=u16::MAX {
+            let t = marked(flags);
+            assert_eq!(
+                Telem::from_payload(&t.to_payload()).unwrap(),
+                t,
+                "{flags:#06x}"
+            );
+        }
+    }
+
+    #[test]
+    fn payload_length_and_frame_offsets_are_exact_for_m2_flags() {
+        let t = marked(0x3F40);
+        let payload = t.to_payload();
+        assert_eq!(payload.len(), 36);
+        let frame = build_frame(msg::TELEM, &payload).unwrap();
+        assert_eq!(frame.len(), 43);
+        assert_eq!(&frame[0..2], &[0xF7, 0x50]);
+        assert_eq!(frame[2], VERSION);
+        assert_eq!(frame[3], msg::TELEM);
+        assert_eq!(u16::from_be_bytes([frame[4], frame[5]]), 36);
+        assert_eq!(frame[6], 0xA5, "seq at payload offset 0");
+        assert_eq!(
+            &frame[6 + 34..6 + 36],
+            &[0x3F, 0x40],
+            "src_flags is the last field"
+        );
+        assert_eq!(
+            frame[42],
+            crc8(&frame[2..42]),
+            "CRC covers version..payload"
+        );
+        // A flag change must change the CRC, i.e. the high byte is inside CRC coverage.
+        let other = build_frame(msg::TELEM, &marked(0x0040).to_payload()).unwrap();
+        assert_ne!(frame[42], other[42]);
+    }
+
+    #[test]
+    fn flipping_a_high_flag_bit_in_flight_fails_the_crc() {
+        let mut frame = build_frame(msg::TELEM, &marked(0x0F40).to_payload()).unwrap();
+        frame[6 + 34] ^= 0x10; // bit 12
+        let mut buf = frame;
+        let out = parse_frames(&mut buf);
+        assert!(out
+            .iter()
+            .any(|f| matches!(f, Err(ParseError::BadCrc { .. }))));
+        assert!(out.iter().all(|f| f.is_err()), "no half-applied frame");
+    }
+
+    #[test]
+    fn m2_bits_do_not_disturb_the_envelope_across_the_sequence_wrap() {
+        let mut stream = Vec::new();
+        for i in 0..300u32 {
+            let mut t = marked(src_flag::STRATA_DOWN | src_m2::ALL);
+            t.seq = (i % 256) as u8;
+            let f = build_frame(msg::TELEM, &t.to_payload()).unwrap();
+            assert_eq!(f.len(), 43);
+            stream.extend(f);
+        }
+        let mut buf = stream;
+        let frames = parse_frames(&mut buf);
+        assert!(buf.is_empty());
+        let mut last: Option<u8> = None;
+        for fr in frames {
+            let t = Telem::from_payload(&fr.unwrap().payload).unwrap();
+            assert_eq!(t.src_flags, 0x3F40);
+            if let Some(prev) = last {
+                assert_eq!(
+                    seq_classify(t.seq, prev),
+                    SeqMove::InOrder,
+                    "{prev} -> {}",
+                    t.seq
+                );
+            }
+            last = Some(t.seq);
+        }
+    }
+
+    // ---- extension rules ---------------------------------------------------------------
+
+    #[test]
+    fn the_extension_constants_match_the_documented_bit_positions() {
+        assert_eq!(src_m2::CPU_PRESENT, 0x0100);
+        assert_eq!(src_m2::RAM_PRESENT, 0x0200);
+        assert_eq!(src_m2::GPU_PRESENT, 0x0400);
+        assert_eq!(src_m2::VRAM_PRESENT, 0x0800);
+        assert_eq!(src_m2::GPU_ADLX, 0x1000);
+        assert_eq!(src_m2::VRAM_ADLX, 0x2000);
+        assert_eq!(src_m2::PRESENCE | src_m2::SOURCE, src_m2::ALL);
+        assert_eq!(src_m2::PRESENCE & src_m2::SOURCE, 0);
+        assert_eq!(src_m2::ALL & src_m2::RESERVED, 0);
+    }
+
+    #[test]
+    fn contradictions_are_named() {
+        assert!(src_m2::contradictions(src_flag::STRATA_DOWN | src_m2::ALL).is_empty());
+        assert!(src_m2::contradictions(0x0040).is_empty());
+        assert_eq!(src_m2::contradictions(src_m2::GPU_ADLX).len(), 1);
+        assert_eq!(src_m2::contradictions(src_m2::VRAM_ADLX).len(), 1);
+        assert_eq!(
+            src_m2::contradictions(src_m2::CPU_PRESENT | src_flag::STRATA_NO_KEY).len(),
+            1
+        );
+        assert_eq!(src_m2::contradictions(0x4000).len(), 1);
+    }
+
+    #[test]
+    fn legacy_frames_keep_the_exact_m5b_availability() {
+        // No bit 8..13: presence is not consulted and 0xFFFF is judged by the old rules.
+        let legacy = |t: Telem| system_availability(true, &t);
+        // The M5b reading of an all-zero non-placeholder frame: 0 % / 0 % shown,
+        // pairs with total 0 unavailable.
+        assert_eq!(
+            legacy(Telem::placeholder(0)),
+            SystemAvail {
+                cpu: true,
+                ram: false,
+                gpu: true,
+                vram: false
+            }
+        );
+        let sentinel = legacy(Telem {
+            ram_used_mib: 0xFFFF,
+            ram_total_mib: 0xFFFF,
+            cpu_x10: 0xFFFF,
+            src_flags: src_flag::STRATA_DOWN,
+            ..Telem::default()
+        });
+        // The old behaviour, preserved: the pair passes, the percentage does not.
+        assert!(sentinel.ram && !sentinel.cpu);
+        // Stale data is never available, M2 frame or not.
+        assert_eq!(
+            system_availability(false, &marked(src_m2::ALL)),
+            SystemAvail {
+                cpu: false,
+                ram: false,
+                gpu: false,
+                vram: false
+            }
+        );
     }
 }

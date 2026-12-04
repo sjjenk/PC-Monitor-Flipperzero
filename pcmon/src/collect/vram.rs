@@ -119,7 +119,11 @@ mod tests {
                 return;
             }
         };
-        assert!(reading.total_mib > 8 * 1024, "capacity {} implausible", reading.total_mib);
+        assert!(
+            reading.total_mib > 8 * 1024,
+            "capacity {} implausible",
+            reading.total_mib
+        );
         assert!(reading.used_mib <= reading.total_mib);
         // The WMI overflow must not appear as our capacity.
         assert!(
@@ -130,7 +134,10 @@ mod tests {
             // ADLX and DXGI capacities are expected to agree closely; this is the
             // accounting-compatibility measurement, not a substitution.
             let diff = c.capacity_agreement_pct.unwrap_or(999.0);
-            assert!(diff < 10.0, "ADLX {reading:?} vs DXGI {d} MiB disagree by {diff}%");
+            assert!(
+                diff < 10.0,
+                "ADLX {reading:?} vs DXGI {d} MiB disagree by {diff}%"
+            );
         }
     }
 

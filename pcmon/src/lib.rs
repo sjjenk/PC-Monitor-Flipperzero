@@ -21,8 +21,8 @@ pub mod proto;
 pub mod service;
 pub mod snapshot;
 pub mod transport;
-pub mod wirelog;
 pub mod win;
+pub mod wirelog;
 
 /// Crate version, reported in HELLO-adjacent diagnostics and in evidence files.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -68,6 +68,10 @@ mod tests {
         // Quote: the inner quote must be escaped, so only the two delimiters are bare.
         assert_eq!(json_string("a\"b"), "\"a\\\"b\"");
         assert_eq!(json_string("tab\there"), "\"tab\\there\"");
-        assert_eq!(out.chars().filter(|c| *c == '"').count(), 2, "only the delimiters may be bare: {out}");
+        assert_eq!(
+            out.chars().filter(|c| *c == '"').count(),
+            2,
+            "only the delimiters may be bare: {out}"
+        );
     }
 }

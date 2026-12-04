@@ -34,7 +34,9 @@ pub fn delta_pct(prev: (u64, u64), now: (u64, u64)) -> Result<f64, Unavailable> 
     }
     let pct = ((total_d - idle_d) as f64 / total_d as f64) * 100.0;
     if !(0.0..=100.0).contains(&pct) {
-        return Err(Unavailable::Invalid(format!("percentage {pct} out of range")));
+        return Err(Unavailable::Invalid(format!(
+            "percentage {pct} out of range"
+        )));
     }
     Ok(pct)
 }
@@ -54,8 +56,11 @@ impl CpuCollector {
     /// Read the cumulative counters. Returns `(idle, total)` where
     /// `total = kernel + user`.
     fn counters() -> Result<(u64, u64), Unavailable> {
-        let (mut idle, mut kernel, mut user) =
-            (FileTime::default(), FileTime::default(), FileTime::default());
+        let (mut idle, mut kernel, mut user) = (
+            FileTime::default(),
+            FileTime::default(),
+            FileTime::default(),
+        );
         if unsafe { GetSystemTimes(&mut idle, &mut kernel, &mut user) } == 0 {
             return Err(Unavailable::ApiFailed(last_error()));
         }

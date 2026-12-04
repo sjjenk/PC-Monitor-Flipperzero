@@ -72,6 +72,36 @@
     { "bit": 6, "c_macro": "SRC_FLAG_STRATA_DOWN", "meaning": "Strata not installed / not running" },
     { "bit": 7, "c_macro": "SRC_FLAG_STRATA_NO_KEY", "meaning": "/metrics rejected our bearer key" }
   ],
+  "src_flags_m2": {
+    "status": "additive M2 extension; the frozen src_flags array above and both proto.h copies are unchanged",
+    "field": "src_flags (TELEM offset 34, size 2)",
+    "width_bits": 16,
+    "endianness": "big-endian: bits 8..15 are the byte at payload offset 34, bits 0..7 the byte at offset 35",
+    "direction": "host->flipper only; the device's own outbound TELEM stays the all-zero SRC_FLAG_STRATA_DOWN placeholder",
+    "layout_impact": "none: frame layout, payload size (36), frame size (43), CRC-8 and its coverage, message types and sequence rules are the v1 ones",
+    "bits": [
+      { "bit": 8, "c_macro": "SRC_M2_CPU_PRESENT", "meaning": "cpu_x10 is a measurement (0 is a real 0 %)" },
+      { "bit": 9, "c_macro": "SRC_M2_RAM_PRESENT", "meaning": "ram_used_mib / ram_total_mib are a measurement" },
+      { "bit": 10, "c_macro": "SRC_M2_GPU_PRESENT", "meaning": "gpu_gfx_x10 is a measurement (0 is a real 0 %)" },
+      { "bit": 11, "c_macro": "SRC_M2_VRAM_PRESENT", "meaning": "vram_used_mib / vram_total_mib are a measurement" },
+      { "bit": 12, "c_macro": "SRC_M2_GPU_ADLX", "meaning": "gpu_gfx_x10 was supplied by ADLX (informational; requires bit 10)" },
+      { "bit": 13, "c_macro": "SRC_M2_VRAM_ADLX", "meaning": "vram pair was supplied by ADLX (informational; requires bit 11)" }
+    ],
+    "reserved_bits": [14, 15],
+    "rules": [
+      "M2 frame: any of bits 8..13 set. Legacy frame: none of bits 8..13 set.",
+      "Legacy frames keep the exact M5/M5b meaning: availability from the freshness gate and the range / consistency checks only; presence bits are not consulted.",
+      "M2 frame: a metric is available only if its presence bit is set AND the existing range / consistency check passes AND neither value of the metric is 0xFFFF. Each metric is judged on its own bit; no presence bit implies another.",
+      "An absent metric's bytes are zero and carry no meaning; the display shows '--' for it and the other metrics are unaffected.",
+      "A valid 0 % utilisation is sent with its presence bit set and is displayed as 0.",
+      "Bits 12 and 13 never grant availability. A source bit without its presence bit is a contradiction: the metric is treated as absent.",
+      "SRC_FLAG_STRATA_NO_KEY is never used to represent an unavailable system metric. SRC_FLAG_STRATA_DOWN stays set while no Strata telemetry exists.",
+      "System presence bits never make any Strata field available; Strata availability is decided by the Strata health flags alone.",
+      "Bits 14..15 are reserved: senders write zero, receivers ignore them.",
+      "A frame with no valid metric at all is the unchanged M5 liveness placeholder (metric bytes zero, src_flags exactly SRC_FLAG_STRATA_DOWN)."
+    ],
+    "compatibility": "A pre-M2 receiver ignores bits 8..15 (it reads the whole u16 but only tests the low byte and equality with SRC_FLAG_STRATA_DOWN), so an M2 frame never matches the placeholder signature there and its values are shown under the M5b rules. An M2 receiver shown a legacy frame behaves exactly as M5b."
+  },
   "ping_payload_len": 4,
   "ping_payload_layouts": {
     "status": "not yet unified - M4 must pick one; documented here so tests can rely on it",

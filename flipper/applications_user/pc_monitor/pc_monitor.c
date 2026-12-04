@@ -212,21 +212,74 @@ typedef struct {
     uint16_t used_mib, total_mib;
 } Metric;
 
+/* --------------- M2 per-metric presence bits (protocol.json "src_flags_m2") --
+ * These six bits live in the HIGH byte of the 16-bit big-endian src_flags field. They are
+ * defined here and NOT in proto.h on purpose: both proto.h copies are frozen (byte-identical,
+ * sha256-pinned by tools/m2_baseline.py and checked by `fap_meta.py --check-proto`), so the
+ * M2 extension is additive on the host side (protocol/v1/protocol.json) and mirrored locally
+ * in this file. Frame layout, payload size (36), CRC and sequence rules are unchanged.
+ *
+ * A frame with ANY of bits 8..13 set is an "M2 frame": each system metric is then available
+ * only if its own presence bit is set (plus the existing range checks and a 0xFFFF
+ * rejection). A frame with none of them set is a legacy M5/M5b frame and keeps the exact old
+ * rules. The source bits (12, 13) are informational and never grant availability. */
+#define SRC_M2_CPU_PRESENT (1u << 8)
+#define SRC_M2_RAM_PRESENT (1u << 9)
+#define SRC_M2_GPU_PRESENT (1u << 10)
+#define SRC_M2_VRAM_PRESENT (1u << 11)
+#define SRC_M2_GPU_ADLX (1u << 12)
+#define SRC_M2_VRAM_ADLX (1u << 13)
+#define SRC_M2_ALL                                                                        \
+    (SRC_M2_CPU_PRESENT | SRC_M2_RAM_PRESENT | SRC_M2_GPU_PRESENT | SRC_M2_VRAM_PRESENT | \
+     SRC_M2_GPU_ADLX | SRC_M2_VRAM_ADLX)
+#define FIELD_SENTINEL 0xFFFFu /* never a measurement in an M2 frame */
+
+static bool src_is_m2_frame(uint16_t src_flags) {
+    return (src_flags & SRC_M2_ALL) != 0u;
+}
+
 /* --------------- availability: two independent paths (M5b amendment 1) -- */
 /* System metrics NEVER consult a Strata flag. A PC whose Strata service is down, or
  * which rejected our bearer key, still shows CPU / RAM / GPU / VRAM. `fresh` already
  * means "a valid inbound TELEM, under TELEM_STALE_MS old, that is NOT the placeholder
- * signature" - see monitor_parse(). */
-static bool system_pct_avail(bool fresh, uint16_t x10) {
+ * signature" - see monitor_parse().
+ *
+ * `m2` says the frame carries the M2 presence bits; `present` is the metric's own bit.
+ * For a legacy frame (`m2` false) both are ignored and the M5b behaviour is unchanged. A
+ * missing metric never suppresses another: each call looks only at its own bit and values. */
+static bool
+    system_pct_avail(bool fresh, bool m2, uint16_t src_flags, uint16_t present, uint16_t x10) {
     if(!fresh) {
         return false;
+    }
+    if(m2) {
+        if((src_flags & present) == 0u) {
+            return false; /* the host says this metric is not a measurement */
+        }
+        if(x10 == FIELD_SENTINEL) {
+            return false;
+        }
     }
     return x10 <= PCT_FULL_X10; /* over-range is a bad reading: reject, never clamp */
 }
 
-static bool system_ratio_avail(bool fresh, uint16_t used, uint16_t total) {
+static bool system_ratio_avail(
+    bool fresh,
+    bool m2,
+    uint16_t src_flags,
+    uint16_t present,
+    uint16_t used,
+    uint16_t total) {
     if(!fresh) {
         return false;
+    }
+    if(m2) {
+        if((src_flags & present) == 0u) {
+            return false;
+        }
+        if(used == FIELD_SENTINEL || total == FIELD_SENTINEL) {
+            return false; /* 0xFFFF/0xFFFF would otherwise pass the checks below */
+        }
     }
     if(total == 0u) {
         return false; /* no capacity: neither a ratio nor a percentage */
@@ -978,10 +1031,13 @@ static void ui_push_if_changed(MonitorApp* app, uint32_t now) {
     u.style = app->style;
 
     /* System path (screen 1): never consults a Strata flag - M5b amendment 1. */
-    u.cpu_ok = system_pct_avail(fresh, m->cpu_x10);
-    u.gpu_ok = system_pct_avail(fresh, m->gpu_gfx_x10);
-    u.ram_ok = system_ratio_avail(fresh, m->ram_used_mib, m->ram_total_mib);
-    u.vram_ok = system_ratio_avail(fresh, m->vram_used_mib, m->vram_total_mib);
+    const bool m2 = src_is_m2_frame(m->src_flags);
+    u.cpu_ok = system_pct_avail(fresh, m2, m->src_flags, SRC_M2_CPU_PRESENT, m->cpu_x10);
+    u.gpu_ok = system_pct_avail(fresh, m2, m->src_flags, SRC_M2_GPU_PRESENT, m->gpu_gfx_x10);
+    u.ram_ok = system_ratio_avail(
+        fresh, m2, m->src_flags, SRC_M2_RAM_PRESENT, m->ram_used_mib, m->ram_total_mib);
+    u.vram_ok = system_ratio_avail(
+        fresh, m2, m->src_flags, SRC_M2_VRAM_PRESENT, m->vram_used_mib, m->vram_total_mib);
     u.cpu_x10 = m->cpu_x10;
     u.gpu_x10 = m->gpu_gfx_x10;
     u.ram_used_mib = m->ram_used_mib;

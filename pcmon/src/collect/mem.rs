@@ -121,10 +121,7 @@ mod tests {
             os_memory_load_pct: 60,
         };
         let c = MemCollector::new();
-        assert!(matches!(
-            c.wire_pair(&big),
-            Err(Unavailable::Invalid(_))
-        ));
+        assert!(matches!(c.wire_pair(&big), Err(Unavailable::Invalid(_))));
     }
 
     #[test]

@@ -49,7 +49,10 @@ impl WireLog {
         // dropped and the gap is stated instead of hidden.
         let (note, extra) = if extra.contains('\n') {
             (
-                format!("{note} (payload rejected: {} bytes contained a raw newline)", extra.len()),
+                format!(
+                    "{note} (payload rejected: {} bytes contained a raw newline)",
+                    extra.len()
+                ),
                 String::new(),
             )
         } else {
@@ -116,7 +119,8 @@ mod tests {
 
     #[test]
     fn each_line_is_valid_json_and_marked_diagnostic() {
-        let path = std::env::temp_dir().join(format!("pcmon_wirelog_test_{}.jsonl", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("pcmon_wirelog_test_{}.jsonl", std::process::id()));
         {
             let mut l = WireLog::open(path.to_str());
             l.frame("tx", 3, &[0xf7, 0x50, 0x01]);
@@ -128,9 +132,15 @@ mod tests {
         let text = std::fs::read_to_string(&path).expect("log written");
         let lines: Vec<&str> = text.lines().collect();
         assert!(lines.len() >= 4, "note + 3 records, got {}", lines.len());
-        assert!(lines[0].contains("diagnostic only"), "first line must be the diagnostic marker");
+        assert!(
+            lines[0].contains("diagnostic only"),
+            "first line must be the diagnostic marker"
+        );
         for line in &lines {
-            assert!(line.starts_with("{ ") && line.ends_with(" }"), "not a JSON object: {line}");
+            assert!(
+                line.starts_with("{ ") && line.ends_with(" }"),
+                "not a JSON object: {line}"
+            );
             assert!(line.contains("\"t_ms\""));
             // A lone backslash inside a JSON string is an invalid escape; every one here
             // must arrive as an escaped pair, so the scan steps over pairs.
@@ -139,7 +149,16 @@ mod tests {
             while i < chars.len() {
                 if chars[i] == '\\' {
                     assert!(
-                        matches!(chars.get(i + 1), Some('\\') | Some('"') | Some('/') | Some('n') | Some('t') | Some('r') | Some('u')),
+                        matches!(
+                            chars.get(i + 1),
+                            Some('\\')
+                                | Some('"')
+                                | Some('/')
+                                | Some('n')
+                                | Some('t')
+                                | Some('r')
+                                | Some('u')
+                        ),
                         "invalid escape in: {line}"
                     );
                     i += 2;
@@ -155,14 +174,21 @@ mod tests {
     /// pretty-printed - which turned the log into non-JSON. One record, one line.
     #[test]
     fn sample_records_stay_on_one_line_each() {
-        let path = std::env::temp_dir().join(format!("pcmon_wirelog_sample_{}.jsonl", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("pcmon_wirelog_sample_{}.jsonl", std::process::id()));
         let mut s = crate::snapshot::Snapshot::fresh();
         s.cpu = crate::snapshot::Metric::live(615, crate::availability::Source::GetSystemTimes);
-        s.ram = crate::snapshot::Metric::live((14069, 31910), crate::availability::Source::GlobalMemoryStatusEx);
+        s.ram = crate::snapshot::Metric::live(
+            (14069, 31910),
+            crate::availability::Source::GlobalMemoryStatusEx,
+        );
         s.gpu_identity = Some("PCI\\VEN_1002&DEV_7590\\6&16604BAA".into());
         s.cross.note = "bound by adapter identity: luid_0x00000000_0x000159E1_phys_0".into();
         let json = s.to_json();
-        assert!(!json.contains('\n'), "snapshot JSON must be single-line: {json}");
+        assert!(
+            !json.contains('\n'),
+            "snapshot JSON must be single-line: {json}"
+        );
         {
             let mut l = WireLog::open(path.to_str());
             l.sample(&json);
@@ -171,18 +197,35 @@ mod tests {
         }
         let text = std::fs::read_to_string(&path).expect("log written");
         let lines: Vec<&str> = text.lines().collect();
-        assert_eq!(lines.len(), 3, "diagnostic marker + 2 samples, got {}: {text}", lines.len());
+        assert_eq!(
+            lines.len(),
+            3,
+            "diagnostic marker + 2 samples, got {}: {text}",
+            lines.len()
+        );
         for line in &lines {
-            assert!(line.starts_with("{ ") && line.ends_with(" }"), "not one object: {line}");
+            assert!(
+                line.starts_with("{ ") && line.ends_with(" }"),
+                "not one object: {line}"
+            );
         }
-        assert!(lines[1].contains("\"snapshot\""), "payload missing: {}", lines[1]);
-        assert!(lines[1].contains("PCI\\\\VEN_1002"), "identity must be escaped: {}", lines[1]);
+        assert!(
+            lines[1].contains("\"snapshot\""),
+            "payload missing: {}",
+            lines[1]
+        );
+        assert!(
+            lines[1].contains("PCI\\\\VEN_1002"),
+            "identity must be escaped: {}",
+            lines[1]
+        );
         let _ = std::fs::remove_file(&path);
     }
 
     #[test]
     fn a_multi_line_payload_is_rejected_and_says_so() {
-        let path = std::env::temp_dir().join(format!("pcmon_wirelog_reject_{}.jsonl", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("pcmon_wirelog_reject_{}.jsonl", std::process::id()));
         {
             let mut l = WireLog::open(path.to_str());
             l.sample("{\n  \"pretty\": true\n}");
@@ -190,7 +233,11 @@ mod tests {
         let text = std::fs::read_to_string(&path).expect("log written");
         let lines: Vec<&str> = text.lines().collect();
         assert_eq!(lines.len(), 2, "the payload must not leak lines: {text}");
-        assert!(lines[1].contains("payload rejected"), "rejection unreported: {}", lines[1]);
+        assert!(
+            lines[1].contains("payload rejected"),
+            "rejection unreported: {}",
+            lines[1]
+        );
         let _ = std::fs::remove_file(&path);
     }
 }

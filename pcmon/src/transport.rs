@@ -9,10 +9,10 @@
 
 use crate::proto::{self, Incoming, Telem};
 use crate::win::{
-    last_error, wide, ClearCommError, CloseHandle, CommTimeouts, CreateFileW, EscapeCommFunction,
-    GetCommState, Handle, INVALID_HANDLE_VALUE, MAXDWORD, OPEN_EXISTING, PURGE_RXCLEAR,
-    PURGE_TXABORT, PurgeComm, ReadFile, GENERIC_READ, GENERIC_WRITE, SETDTR, SetupComm,
-    SetCommState, SetCommTimeouts, dcb_bits, Dcb, WriteFile,
+    dcb_bits, last_error, wide, ClearCommError, CloseHandle, CommTimeouts, CreateFileW, Dcb,
+    EscapeCommFunction, GetCommState, Handle, PurgeComm, ReadFile, SetCommState, SetCommTimeouts,
+    SetupComm, WriteFile, GENERIC_READ, GENERIC_WRITE, INVALID_HANDLE_VALUE, MAXDWORD,
+    OPEN_EXISTING, PURGE_RXCLEAR, PURGE_TXABORT, SETDTR,
 };
 
 /// A synchronous COM handle. Only one thread may touch it; the `Send` impl below is the
@@ -44,7 +44,10 @@ impl ComPort {
         if handle == INVALID_HANDLE_VALUE || handle.is_null() {
             return Err(format!("CreateFileW({full}) failed: {}", last_error()));
         }
-        let port = ComPort { handle, path: path.to_string() };
+        let port = ComPort {
+            handle,
+            path: path.to_string(),
+        };
         unsafe {
             SetupComm(handle, 4096, 4096);
             // Read: return immediately with whatever is buffered. Write: bounded, so a
@@ -74,7 +77,10 @@ impl ComPort {
             }
             // Belt and braces: some stacks only honour DTR through the escape call.
             if EscapeCommFunction(handle, SETDTR) == 0 {
-                return Err(format!("EscapeCommFunction(SETDTR) failed: {}", last_error()));
+                return Err(format!(
+                    "EscapeCommFunction(SETDTR) failed: {}",
+                    last_error()
+                ));
             }
             PurgeComm(handle, PURGE_TXABORT | PURGE_RXCLEAR);
         }
@@ -84,14 +90,24 @@ impl ComPort {
     pub fn write(&mut self, bytes: &[u8]) -> Result<usize, String> {
         let mut written = 0u32;
         let ok = unsafe {
-            WriteFile(self.handle, bytes.as_ptr(), bytes.len() as u32, &mut written, std::ptr::null_mut())
+            WriteFile(
+                self.handle,
+                bytes.as_ptr(),
+                bytes.len() as u32,
+                &mut written,
+                std::ptr::null_mut(),
+            )
         };
         if ok == 0 {
             let mut err = 0u32;
             unsafe {
                 ClearCommError(self.handle, &mut err, std::ptr::null_mut());
             }
-            return Err(format!("WriteFile wrote {written}/{}: {}", bytes.len(), last_error()));
+            return Err(format!(
+                "WriteFile wrote {written}/{}: {}",
+                bytes.len(),
+                last_error()
+            ));
         }
         if written as usize != bytes.len() {
             return Err(format!("short write {written}/{}", bytes.len()));
@@ -103,7 +119,15 @@ impl ComPort {
     pub fn read_into(&mut self, buf: &mut Vec<u8>) -> Result<usize, String> {
         let mut chunk = [0u8; 512];
         let mut got = 0u32;
-        let ok = unsafe { ReadFile(self.handle, chunk.as_mut_ptr(), chunk.len() as u32, &mut got, std::ptr::null_mut()) };
+        let ok = unsafe {
+            ReadFile(
+                self.handle,
+                chunk.as_mut_ptr(),
+                chunk.len() as u32,
+                &mut got,
+                std::ptr::null_mut(),
+            )
+        };
         if ok == 0 {
             return Err(format!("ReadFile failed: {}", last_error()));
         }
@@ -205,7 +229,9 @@ impl Link {
                     self.inbound_ok += 1;
                     // PING from the device carries no TELEM seq; only TELEM does. Track
                     // TELEM-shaped inbound frames if a future build sends them.
-                    if i.msg_type == proto::msg::TELEM && i.payload.len() == proto::TELEM_PAYLOAD_LEN {
+                    if i.msg_type == proto::msg::TELEM
+                        && i.payload.len() == proto::TELEM_PAYLOAD_LEN
+                    {
                         let s = i.payload[0];
                         match self.last_seen_seq {
                             None => self.last_seen_seq = Some(s),

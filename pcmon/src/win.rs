@@ -115,7 +115,11 @@ pub const MAXDWORD: u32 = 0xFFFF_FFFF;
 
 #[link(name = "kernel32")]
 extern "system" {
-    pub fn GetSystemTimes(idle: *const FileTime, kernel: *const FileTime, user: *const FileTime) -> i32;
+    pub fn GetSystemTimes(
+        idle: *const FileTime,
+        kernel: *const FileTime,
+        user: *const FileTime,
+    ) -> i32;
     pub fn GlobalMemoryStatusEx(buf: *mut MemoryStatusEx) -> i32;
     pub fn GetTickCount64() -> u64;
     pub fn CreateFileW(
@@ -129,8 +133,20 @@ extern "system" {
     ) -> Handle;
     pub fn CloseHandle(h: Handle) -> i32;
     pub fn GetLastError() -> u32;
-    pub fn ReadFile(h: Handle, buf: *mut u8, len: u32, read: *mut u32, overlapped: *mut c_void) -> i32;
-    pub fn WriteFile(h: Handle, buf: *const u8, len: u32, written: *mut u32, overlapped: *mut c_void) -> i32;
+    pub fn ReadFile(
+        h: Handle,
+        buf: *mut u8,
+        len: u32,
+        read: *mut u32,
+        overlapped: *mut c_void,
+    ) -> i32;
+    pub fn WriteFile(
+        h: Handle,
+        buf: *const u8,
+        len: u32,
+        written: *mut u32,
+        overlapped: *mut c_void,
+    ) -> i32;
     pub fn GetCommState(h: Handle, dcb: *mut Dcb) -> i32;
     pub fn SetCommState(h: Handle, dcb: *const Dcb) -> i32;
     pub fn SetupComm(h: Handle, rx: u32, tx: u32) -> i32;
@@ -169,7 +185,10 @@ impl Dll {
         let w = wide(path_or_name);
         let h = unsafe { LoadLibraryW(w.as_ptr()) };
         if h.is_null() || h == INVALID_HANDLE_VALUE {
-            return Err(format!("LoadLibraryW({path_or_name}) failed: {}", last_error()));
+            return Err(format!(
+                "LoadLibraryW({path_or_name}) failed: {}",
+                last_error()
+            ));
         }
         Ok(Dll { handle: h })
     }
@@ -187,7 +206,8 @@ impl Dll {
 
     /// Read a symbol as a typed function pointer.
     pub fn fn_ptr<T>(&self, name: &str) -> Option<T> {
-        self.symbol(name).map(|p| unsafe { std::mem::transmute_copy::<*mut c_void, T>(&p) })
+        self.symbol(name)
+            .map(|p| unsafe { std::mem::transmute_copy::<*mut c_void, T>(&p) })
     }
 }
 
@@ -240,7 +260,11 @@ mod tests {
 
     #[test]
     fn get_system_times_works() {
-        let (mut idle, mut kernel, mut user) = (FileTime::default(), FileTime::default(), FileTime::default());
+        let (mut idle, mut kernel, mut user) = (
+            FileTime::default(),
+            FileTime::default(),
+            FileTime::default(),
+        );
         let ok = unsafe { GetSystemTimes(&mut idle, &mut kernel, &mut user) };
         assert_ne!(ok, 0, "GetSystemTimes must succeed: {}", last_error());
         let (i, k, u) = (idle.as_u64(), kernel.as_u64(), user.as_u64());
@@ -255,7 +279,12 @@ mod tests {
         let ok = unsafe { GlobalMemoryStatusEx(&mut m) };
         assert_ne!(ok, 0, "GlobalMemoryStatusEx: {}", last_error());
         assert!(m.total_phys > 0);
-        assert!(m.avail_phys <= m.total_phys, "avail {} > total {}", m.avail_phys, m.total_phys);
+        assert!(
+            m.avail_phys <= m.total_phys,
+            "avail {} > total {}",
+            m.avail_phys,
+            m.total_phys
+        );
         assert!(m.memory_load <= 100);
     }
 

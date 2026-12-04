@@ -195,7 +195,7 @@
       "sha256": "b737907523a934864a9028490a833a8900e202bfac4d75aa20c9c5a4c21536e1"
     }
   },
-  "generated_utc": "2026-12-04T03:36:08Z",
+  "generated_utc": "2026-12-04T03:43:33Z",
   "git": "not a git work tree - hashes are the only change detector",
   "harness_framing_constants": {
     "hdr_len": 6,
@@ -262,7 +262,7 @@
     ],
     "frozen_subset_sha256": "d13dda8be83d582b05d249a8cbccac41972905d7a7f89ca43af9337c84696c7b",
     "missing_frozen_keys": [],
-    "sha256": "dd07c73b571efa13121f2bfb9b21c8f69d8a6dace0ca0926b67a78e4d5bb1c17",
+    "sha256": "63f09db45bde5bc8712becd91cf7cbcc99b9b4b7c10d0062cad3ac245b3d4f51",
     "src_flags_bits_in_spec": [
       0,
       1,
@@ -283,6 +283,7 @@
       "seq_rules",
       "spec",
       "src_flags",
+      "src_flags_m2",
       "static_layout_status",
       "static_payload_len",
       "telem_fields",
@@ -392,11 +393,11 @@
       "sha256": "02697d76eaa9086a5bda90b763cf7192d79f0b6e1a59fbbf80cb785617da6c07"
     },
     "protocol/v1/protocol.json": {
-      "bytes": 5345,
+      "bytes": 8412,
       "exists": true,
-      "mtime_utc": "2026-12-03T05:48:09Z",
+      "mtime_utc": "2026-12-04T03:39:57Z",
       "role": "canonical spec: M2 may only ADD keys; see protocol_frozen_subset_sha256",
-      "sha256": "dd07c73b571efa13121f2bfb9b21c8f69d8a6dace0ca0926b67a78e4d5bb1c17"
+      "sha256": "63f09db45bde5bc8712becd91cf7cbcc99b9b4b7c10d0062cad3ac245b3d4f51"
     },
     "tools/cdc_loopback_test.py": {
       "bytes": 21906,

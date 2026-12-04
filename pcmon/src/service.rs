@@ -11,7 +11,9 @@
 //! * collection continues while disconnected.
 
 use crate::availability::{check_pct_x10, check_used_total, Availability, Unavailable};
-use crate::collect::{adlx::Adlx, cpu::CpuCollector, dxgi, dxgi::Adapter, gpu, mem::MemCollector, pdh, vram};
+use crate::collect::{
+    adlx::Adlx, cpu::CpuCollector, dxgi, dxgi::Adapter, gpu, mem::MemCollector, pdh, vram,
+};
 use crate::proto::{self, Telem};
 use crate::snapshot::{self, Metric, Shared, Snapshot};
 use crate::transport::Link;
@@ -35,6 +37,10 @@ pub struct Config {
     /// Force the PDH `GPU Adapter Memory` instance to bind the cross-check to, e.g.
     /// `luid_0x00000000_0x000159e1_phys_0`. Needed when DXGI cannot supply a LUID.
     pub pdh_instance: Option<String>,
+    /// Metrics the operator switched off (`cpu`, `ram`, `gpu`, `vram`). They are still
+    /// collected but reported unavailable with the reason `operator-disabled`, which is how
+    /// hardware gate C6 produces one genuinely absent metric through the real host path.
+    pub disable: Vec<String>,
 }
 
 impl Default for Config {
@@ -50,6 +56,7 @@ impl Default for Config {
             want_device_id: 0x7590,
             pdh_cross_check: true,
             pdh_instance: None,
+            disable: Vec::new(),
         }
     }
 }
@@ -69,7 +76,18 @@ where
     }
 }
 
-fn pair(av: &Availability<vram::Reading>, source: crate::availability::Source) -> Metric<(u16, u16)> {
+/// A percentage x10 may go on the wire only in `0..=1000`; `0xFFFF` is never a measurement.
+fn check_pct_wire(x10: u16) -> bool {
+    x10 <= 1000 && !crate::availability::is_sentinel_u16(x10 as u32)
+}
+
+/// Wire name of the reason recorded for a metric the operator switched off (`--disable`).
+pub const OPERATOR_DISABLED: &str = "operator-disabled";
+
+fn pair(
+    av: &Availability<vram::Reading>,
+    source: crate::availability::Source,
+) -> Metric<(u16, u16)> {
     match av {
         Availability::Live { value, .. } => {
             match check_used_total(value.used_mib as u64, value.total_mib as u64) {
@@ -150,7 +168,11 @@ impl Service {
                         Ok(mut q) => {
                             let mut added = 0usize;
                             let mut add_errs = Vec::new();
-                            for p in counters.usage_paths.iter().chain(counters.size_paths.iter()) {
+                            for p in counters
+                                .usage_paths
+                                .iter()
+                                .chain(counters.size_paths.iter())
+                            {
                                 match q.add(p) {
                                     Ok(_) => added += 1,
                                     Err(e) => add_errs.push(e),
@@ -269,11 +291,13 @@ impl Service {
         let cpu_av = self.cpu.sample();
         let mem_av = self.mem.sample();
 
-        let no_adlx = || Availability::<f64>::Down(Unavailable::NotPresent(
-            self.adlx_error
-                .clone()
-                .unwrap_or_else(|| "ADLX not open".into()),
-        ));
+        let no_adlx = || {
+            Availability::<f64>::Down(Unavailable::NotPresent(
+                self.adlx_error
+                    .clone()
+                    .unwrap_or_else(|| "ADLX not open".into()),
+            ))
+        };
 
         let gpu_av = match self.adlx.as_mut() {
             Some(a) => self.gpu.sample(a),
@@ -286,7 +310,9 @@ impl Service {
                 av
             }
             None => Availability::<vram::Reading>::Down(Unavailable::NotPresent(
-                self.adlx_error.clone().unwrap_or_else(|| "ADLX not open".into()),
+                self.adlx_error
+                    .clone()
+                    .unwrap_or_else(|| "ADLX not open".into()),
             )),
         };
 
@@ -317,10 +343,16 @@ impl Service {
                     // ambiguity and must be reported, not resolved by guessing.
                     if self.pdh_bound.is_none() {
                         match self.adlx.as_ref().map(|a| a.info.total_vram_mib as f64) {
-                            None => self.pdh_note = format!(
-                                "unbound: ADLX capacity unavailable; instances {}",
-                                usage.iter().map(|(_, i, _)| i.as_str()).collect::<Vec<_>>().join(", ")
-                            ),
+                            None => {
+                                self.pdh_note = format!(
+                                    "unbound: ADLX capacity unavailable; instances {}",
+                                    usage
+                                        .iter()
+                                        .map(|(_, i, _)| i.as_str())
+                                        .collect::<Vec<_>>()
+                                        .join(", ")
+                                )
+                            }
                             Some(total) => {
                                 let hits: Vec<&(String, f64)> = sizes
                                     .iter()
@@ -410,18 +442,27 @@ impl Service {
 
         let mem_source = mem_av.source().unwrap_or(Source::GlobalMemoryStatusEx);
         s.ram = match &mem_av {
-            Availability::Live { value, .. } => match check_used_total(
-                value.used_total_mib().0,
-                value.used_total_mib().1,
-            ) {
-                Ok(p) => Metric::live(p, mem_source),
-                Err(e) => Metric::down(Some(e.to_string())),
-            },
+            Availability::Live { value, .. } => {
+                match check_used_total(value.used_total_mib().0, value.used_total_mib().1) {
+                    Ok(p) => Metric::live(p, mem_source),
+                    Err(e) => Metric::down(Some(e.to_string())),
+                }
+            }
             Availability::Down(r) => Metric::down(Some(r.to_string())),
         };
 
         s.gpu = scaled(&gpu_av, Source::Adlx, |v| check_pct_x10(*v));
         s.vram = pair(&vram_av, Source::Adlx);
+
+        for name in &self.cfg.disable {
+            match name.as_str() {
+                "cpu" => s.cpu = Metric::down(Some(OPERATOR_DISABLED.into())),
+                "ram" => s.ram = Metric::down(Some(OPERATOR_DISABLED.into())),
+                "gpu" => s.gpu = Metric::down(Some(OPERATOR_DISABLED.into())),
+                "vram" => s.vram = Metric::down(Some(OPERATOR_DISABLED.into())),
+                _ => {}
+            }
+        }
 
         if let Some(a) = self.adlx.as_ref() {
             s.gpu_identity = Some(a.info.pnp.clone());
@@ -481,38 +522,77 @@ impl Service {
         s
     }
 
-    /// Build the TELEM payload for a snapshot.
+    /// Build the TELEM payload for a snapshot (protocol `src_flags_m2`).
     ///
-    /// The M2 presence bits (`src_m2::*`) are deliberately **not** set yet: the firmware
-    /// parser that honours them lands in the protocol change that follows this crate.
-    /// Until then an unavailable metric is encoded as 0, which the firmware's own range
-    /// rules already render as `--`.
+    /// Each metric is judged on its own: its presence bit (`src_m2::*_PRESENT`) is set only
+    /// when the snapshot marks it available, holds a value, **and** the value passes the
+    /// wire validity rules again here (defence in depth - a bad number from upstream becomes
+    /// "absent", never a frame). An absent metric's bytes stay zero. The ADLX source bits
+    /// are set only for a metric whose source is ADLX and whose presence bit is set; CPU and
+    /// RAM have no source bit. One metric's presence is never inferred from another's.
     ///
-    /// When nothing is available the frame must be **byte-identical** to the M5 liveness
-    /// placeholder, because that is the shape the protocol defines as "producer's own
-    /// frame, never a measurement" and the shape `tools/m5_sink_test.py::check_placeholder`
-    /// asserts (`payload[1:34]` all zero, `src_flags == SRC_FLAG_STRATA_DOWN`). So the
-    /// strata byte is left at 0 rather than copied in.
+    /// `SRC_FLAG_STRATA_DOWN` stays set (no Strata telemetry exists in M2) and
+    /// `SRC_FLAG_STRATA_NO_KEY` is never used for a system metric. All `strata_*` fields stay
+    /// zero, so the Strata screen cannot become populated from system data.
+    ///
+    /// When **no** metric is valid the frame is **byte-identical** to the M5 liveness
+    /// placeholder, which `tools/m5_sink_test.py::check_placeholder` requires
+    /// (`payload[1:34]` all zero, `src_flags == SRC_FLAG_STRATA_DOWN`).
     pub fn telem_from(s: &Snapshot) -> Telem {
-        if s.all_down() {
+        use crate::availability::Source;
+        use proto::src_m2;
+
+        let adlx = Source::Adlx.as_str();
+        let mut t = Telem::placeholder(s.seq);
+        let mut flags = proto::src_flag::STRATA_DOWN;
+
+        if s.cpu.available {
+            if let Some(v) = s.cpu.value {
+                if check_pct_wire(v) {
+                    t.cpu_x10 = v;
+                    flags |= src_m2::CPU_PRESENT;
+                }
+            }
+        }
+        if s.ram.available {
+            if let Some((u, tt)) = s.ram.value {
+                if check_used_total(u as u64, tt as u64).is_ok() {
+                    t.ram_used_mib = u;
+                    t.ram_total_mib = tt;
+                    flags |= src_m2::RAM_PRESENT;
+                }
+            }
+        }
+        if s.gpu.available {
+            if let Some(v) = s.gpu.value {
+                if check_pct_wire(v) {
+                    t.gpu_gfx_x10 = v;
+                    flags |= src_m2::GPU_PRESENT;
+                    if s.gpu.source == Some(adlx) {
+                        flags |= src_m2::GPU_ADLX;
+                    }
+                }
+            }
+        }
+        if s.vram.available {
+            if let Some((u, tt)) = s.vram.value {
+                if check_used_total(u as u64, tt as u64).is_ok() {
+                    t.vram_used_mib = u;
+                    t.vram_total_mib = tt;
+                    flags |= src_m2::VRAM_PRESENT;
+                    if s.vram.source == Some(adlx) {
+                        flags |= src_m2::VRAM_ADLX;
+                    }
+                }
+            }
+        }
+
+        if flags & src_m2::PRESENCE == 0 {
+            // Nothing valid: the unchanged liveness placeholder.
             return Telem::placeholder(s.seq);
         }
-        let mut t = Telem::placeholder(s.seq);
         t.strata_state = s.strata_state;
-        if let Some(v) = s.cpu.value {
-            t.cpu_x10 = v;
-        }
-        if let Some((u, tt)) = s.ram.value {
-            t.ram_used_mib = u;
-            t.ram_total_mib = tt;
-        }
-        if let Some(v) = s.gpu.value {
-            t.gpu_gfx_x10 = v;
-        }
-        if let Some((u, tt)) = s.vram.value {
-            t.vram_used_mib = u;
-            t.vram_total_mib = tt;
-        }
+        t.src_flags = flags;
         t
     }
 
@@ -526,7 +606,12 @@ impl Service {
         let mut telem = Service::telem_from(s);
         match link.send_telem(&mut telem) {
             Ok(()) => {
-                self.log.frame("tx", proto::msg::TELEM, &proto::build_frame(proto::msg::TELEM, &telem.to_payload()).expect("36-byte TELEM"));
+                self.log.frame(
+                    "tx",
+                    proto::msg::TELEM,
+                    &proto::build_frame(proto::msg::TELEM, &telem.to_payload())
+                        .expect("36-byte TELEM"),
+                );
                 true
             }
             Err(e) => {
@@ -559,7 +644,17 @@ impl Service {
                 }
                 if let Some(l) = self.link.as_mut() {
                     for f in l.poll() {
-                        self.log.frame("rx", f.as_ref().map(|i| i.msg_type).unwrap_or(0), &[]);
+                        // Log the frame the Flipper actually sent (re-framed byte-exact from
+                        // the CRC-verified payload), not an empty record: the device's own
+                        // PING bytes are the hardware-receipt evidence.
+                        match &f {
+                            Ok(i) => {
+                                let bytes =
+                                    proto::build_frame(i.msg_type, &i.payload).unwrap_or_default();
+                                self.log.frame("rx", i.msg_type, &bytes);
+                            }
+                            Err(e) => self.log.event(&format!("rx parse error: {e:?}")),
+                        }
                     }
                 }
             }
@@ -643,8 +738,16 @@ mod tests {
         assert!(first.cpu.reason().is_some() || first.cpu.available);
         std::thread::sleep(std::time::Duration::from_millis(1100));
         let second = svc.tick();
-        assert!(second.cpu.available, "CPU must be live on the second tick: {:?}", second.cpu.reason());
-        assert!(second.ram.available, "RAM must be live: {:?}", second.ram.reason());
+        assert!(
+            second.cpu.available,
+            "CPU must be live on the second tick: {:?}",
+            second.cpu.reason()
+        );
+        assert!(
+            second.ram.available,
+            "RAM must be live: {:?}",
+            second.ram.reason()
+        );
         // GPU/VRAM may be down, but then they must carry a reason, never a zero.
         if !second.gpu.available {
             assert!(second.gpu.reason().is_some());
@@ -659,7 +762,11 @@ mod tests {
         let mut s = Snapshot::fresh();
         s.seq = 9;
         let t = Service::telem_from(&s);
-        assert_eq!(t, Telem::placeholder(9), "must be the documented placeholder exactly");
+        assert_eq!(
+            t,
+            Telem::placeholder(9),
+            "must be the documented placeholder exactly"
+        );
         assert_eq!(t.src_flags, proto::src_flag::STRATA_DOWN);
         assert_eq!(t.strata_state, 0);
         // Byte-exact against the M5 harness invariant (payload[1:34] all zero).
@@ -669,18 +776,549 @@ mod tests {
 
     #[test]
     fn a_partially_live_frame_is_never_mistaken_for_the_placeholder() {
+        // Supersedes the pre-presence-bit version of this test, which asserted that a live
+        // 0 % CPU encoded exactly like the placeholder (the documented trade-off while the
+        // presence bits were not emitted). The intent - a partial frame is never the
+        // placeholder - is kept and now also holds for a real 0 %.
         let mut s = Snapshot::fresh();
         s.cpu = Metric::live(0, crate::availability::Source::GetSystemTimes);
         let t = Service::telem_from(&s);
-        // A real 0 % and an unavailable metric both encode 0 until the presence bits are
-        // emitted; the point of this test is to keep that trade-off visible.
         assert_eq!(t.cpu_x10, 0);
-        assert_eq!(t.src_flags, proto::src_flag::STRATA_DOWN);
-        // Once any metric carries a number, the payload must differ from the placeholder.
+        assert_eq!(
+            t.src_flags,
+            proto::src_flag::STRATA_DOWN | proto::src_m2::CPU_PRESENT
+        );
+        assert_ne!(t.to_payload(), Telem::placeholder(t.seq).to_payload());
         s.gpu = Metric::live(615, crate::availability::Source::Adlx);
         let t2 = Service::telem_from(&s);
         assert_eq!(t2.gpu_gfx_x10, 615);
         assert_ne!(t2.to_payload(), Telem::placeholder(t2.seq).to_payload());
+    }
+
+    // ---- M2 presence-bit encoding (Phase 3) --------------------------------------------
+
+    use crate::availability::Source;
+    use proto::{src_flag, src_m2};
+
+    /// All four metrics live: CPU 12.5 %, RAM 14069/31910, GPU 61.5 %, VRAM 980/16304;
+    /// CPU and RAM from Win32, GPU and VRAM from ADLX.
+    fn full() -> Snapshot {
+        let mut s = Snapshot::fresh();
+        s.seq = 17;
+        s.cpu = Metric::live(125, Source::GetSystemTimes);
+        s.ram = Metric::live((14069, 31910), Source::GlobalMemoryStatusEx);
+        s.gpu = Metric::live(615, Source::Adlx);
+        s.vram = Metric::live((980, 16304), Source::Adlx);
+        s
+    }
+
+    const ALL_FLAGS: u16 = src_flag::STRATA_DOWN | src_m2::ALL;
+
+    /// Everything a frame must keep true regardless of which metrics are present.
+    fn assert_system_only(t: &Telem) {
+        assert_eq!(
+            t.src_flags & src_flag::STRATA_NO_KEY,
+            0,
+            "NO_KEY must never mark a system metric"
+        );
+        assert_ne!(
+            t.src_flags & src_flag::STRATA_DOWN,
+            0,
+            "Strata stays down in M2"
+        );
+        assert_eq!(t.src_flags & src_m2::RESERVED, 0);
+        assert!(
+            src_m2::contradictions(t.src_flags).is_empty(),
+            "{:#06x}",
+            t.src_flags
+        );
+        for (name, v) in [
+            ("tok_s_x10", t.tok_s_x10),
+            ("strata_ram_ws_mib", t.strata_ram_ws_mib),
+            ("strata_ram_priv_mib", t.strata_ram_priv_mib),
+            ("strata_gpu_x10", t.strata_gpu_x10),
+            ("strata_vram_mib", t.strata_vram_mib),
+            ("strata_disk_100mib", t.strata_disk_100mib),
+            ("strata_rd_kibs", t.strata_rd_kibs),
+            ("strata_wr_kibs", t.strata_wr_kibs),
+            ("gpu_memact_x10", t.gpu_memact_x10),
+            ("gpu_temp_c16", t.gpu_temp_c16),
+        ] {
+            assert_eq!(v, 0, "{name} must stay zero");
+        }
+    }
+
+    #[test]
+    fn t1_all_four_metrics_present() {
+        let t = Service::telem_from(&full());
+        assert_eq!(t.src_flags, ALL_FLAGS);
+        assert_eq!(t.src_flags, 0x3F40);
+        assert_eq!(
+            (t.cpu_x10, t.ram_used_mib, t.ram_total_mib),
+            (125, 14069, 31910)
+        );
+        assert_eq!(
+            (t.gpu_gfx_x10, t.vram_used_mib, t.vram_total_mib),
+            (615, 980, 16304)
+        );
+        assert_eq!(t.seq, 17);
+        assert_system_only(&t);
+        let a = proto::system_availability(true, &t);
+        assert_eq!(
+            a,
+            proto::SystemAvail {
+                cpu: true,
+                ram: true,
+                gpu: true,
+                vram: true
+            }
+        );
+    }
+
+    /// One metric absent, the other three untouched and still available.
+    fn one_absent(which: &str) -> Telem {
+        let mut s = full();
+        match which {
+            "cpu" => s.cpu = Metric::down(Some("warming-up".into())),
+            "ram" => s.ram = Metric::down(Some("api-failed".into())),
+            "gpu" => s.gpu = Metric::down(Some("not-present: no adlx".into())),
+            "vram" => s.vram = Metric::down(Some("identity-mismatch".into())),
+            _ => unreachable!(),
+        }
+        Service::telem_from(&s)
+    }
+
+    #[test]
+    fn t2_cpu_absent_others_present() {
+        let t = one_absent("cpu");
+        assert_eq!(t.src_flags, ALL_FLAGS & !src_m2::CPU_PRESENT);
+        assert_eq!(t.cpu_x10, 0);
+        assert_eq!(
+            proto::system_availability(true, &t),
+            proto::SystemAvail {
+                cpu: false,
+                ram: true,
+                gpu: true,
+                vram: true
+            }
+        );
+        assert_system_only(&t);
+    }
+
+    #[test]
+    fn t3_ram_absent_others_present() {
+        let t = one_absent("ram");
+        assert_eq!(t.src_flags, ALL_FLAGS & !src_m2::RAM_PRESENT);
+        assert_eq!((t.ram_used_mib, t.ram_total_mib), (0, 0));
+        assert_eq!(
+            proto::system_availability(true, &t),
+            proto::SystemAvail {
+                cpu: true,
+                ram: false,
+                gpu: true,
+                vram: true
+            }
+        );
+        assert_system_only(&t);
+    }
+
+    #[test]
+    fn t4_gpu_absent_others_present_and_no_adlx_source_bit() {
+        let t = one_absent("gpu");
+        // The GPU source bit goes with the GPU presence bit; the VRAM one is independent.
+        assert_eq!(
+            t.src_flags,
+            ALL_FLAGS & !(src_m2::GPU_PRESENT | src_m2::GPU_ADLX)
+        );
+        assert_eq!(t.src_flags & src_m2::VRAM_ADLX, src_m2::VRAM_ADLX);
+        assert_eq!(t.gpu_gfx_x10, 0);
+        assert_eq!(
+            proto::system_availability(true, &t),
+            proto::SystemAvail {
+                cpu: true,
+                ram: true,
+                gpu: false,
+                vram: true
+            }
+        );
+        assert_system_only(&t);
+    }
+
+    #[test]
+    fn t5_vram_absent_others_present_and_no_adlx_source_bit() {
+        let t = one_absent("vram");
+        assert_eq!(
+            t.src_flags,
+            ALL_FLAGS & !(src_m2::VRAM_PRESENT | src_m2::VRAM_ADLX)
+        );
+        assert_eq!(t.src_flags & src_m2::GPU_ADLX, src_m2::GPU_ADLX);
+        assert_eq!((t.vram_used_mib, t.vram_total_mib), (0, 0));
+        assert_eq!(
+            proto::system_availability(true, &t),
+            proto::SystemAvail {
+                cpu: true,
+                ram: true,
+                gpu: true,
+                vram: false
+            }
+        );
+        assert_system_only(&t);
+    }
+
+    #[test]
+    fn t6_multiple_absent_leave_the_rest_live() {
+        let mut s = full();
+        s.cpu = Metric::down(Some("warming-up".into()));
+        s.gpu = Metric::down(Some("not-present".into()));
+        let t = Service::telem_from(&s);
+        assert_eq!(
+            t.src_flags,
+            src_flag::STRATA_DOWN | src_m2::RAM_PRESENT | src_m2::VRAM_PRESENT | src_m2::VRAM_ADLX
+        );
+        assert_eq!(
+            proto::system_availability(true, &t),
+            proto::SystemAvail {
+                cpu: false,
+                ram: true,
+                gpu: false,
+                vram: true
+            }
+        );
+        // The frame is not the placeholder: two real metrics are in it.
+        assert_ne!(t.to_payload(), Telem::placeholder(t.seq).to_payload());
+        assert_system_only(&t);
+    }
+
+    #[test]
+    fn t7_all_absent_is_exactly_the_placeholder() {
+        let mut s = Snapshot::fresh();
+        s.seq = 3;
+        let t = Service::telem_from(&s);
+        assert_eq!(t, Telem::placeholder(3));
+        assert_eq!(t.src_flags, 0x0040);
+        assert!(t.to_payload()[1..34].iter().all(|b| *b == 0));
+        // Snapshot says "available" but every value is invalid -> still the placeholder.
+        let mut bad = Snapshot::fresh();
+        bad.seq = 3;
+        bad.cpu = Metric::live(0xFFFF, Source::GetSystemTimes);
+        bad.ram = Metric::live((5, 4), Source::GlobalMemoryStatusEx);
+        bad.gpu = Metric::live(1001, Source::Adlx);
+        bad.vram = Metric::live((0xFFFF, 0xFFFF), Source::Adlx);
+        assert_eq!(Service::telem_from(&bad), Telem::placeholder(3));
+    }
+
+    #[test]
+    fn t8_a_valid_zero_percent_cpu_is_present_not_unavailable() {
+        let mut s = Snapshot::fresh();
+        s.cpu = Metric::live(0, Source::GetSystemTimes);
+        let t = Service::telem_from(&s);
+        assert_eq!(t.cpu_x10, 0);
+        assert_ne!(t.src_flags & src_m2::CPU_PRESENT, 0);
+        let a = proto::system_availability(true, &t);
+        assert!(a.cpu, "0 % must display as 0, not --");
+        assert!(
+            !a.ram && !a.gpu && !a.vram,
+            "no other metric may be implied"
+        );
+        // It differs from an all-absent frame by the presence bit.
+        assert_ne!(
+            t.to_payload(),
+            Service::telem_from(&Snapshot::fresh()).to_payload()
+        );
+    }
+
+    #[test]
+    fn t9_a_valid_zero_percent_gpu_is_present_and_adlx_sourced() {
+        let mut s = Snapshot::fresh();
+        s.gpu = Metric::live(0, Source::Adlx);
+        let t = Service::telem_from(&s);
+        assert_eq!(t.gpu_gfx_x10, 0);
+        assert_eq!(
+            t.src_flags,
+            src_flag::STRATA_DOWN | src_m2::GPU_PRESENT | src_m2::GPU_ADLX
+        );
+        let a = proto::system_availability(true, &t);
+        assert!(a.gpu && !a.cpu && !a.ram && !a.vram);
+    }
+
+    #[test]
+    fn t10_used_greater_than_total_is_rejected() {
+        let mut s = full();
+        s.ram = Metric::live((32000, 31910), Source::GlobalMemoryStatusEx);
+        s.vram = Metric::live((16305, 16304), Source::Adlx);
+        let t = Service::telem_from(&s);
+        assert_eq!(
+            t.src_flags & (src_m2::RAM_PRESENT | src_m2::VRAM_PRESENT | src_m2::VRAM_ADLX),
+            0
+        );
+        assert_eq!(
+            (
+                t.ram_used_mib,
+                t.ram_total_mib,
+                t.vram_used_mib,
+                t.vram_total_mib
+            ),
+            (0, 0, 0, 0)
+        );
+        // CPU and GPU are untouched by the bad pairs.
+        assert_ne!(t.src_flags & src_m2::CPU_PRESENT, 0);
+        assert_ne!(t.src_flags & src_m2::GPU_PRESENT, 0);
+    }
+
+    #[test]
+    fn t11_zero_total_is_rejected() {
+        let mut s = full();
+        s.ram = Metric::live((0, 0), Source::GlobalMemoryStatusEx);
+        s.vram = Metric::live((0, 0), Source::Adlx);
+        let t = Service::telem_from(&s);
+        assert_eq!(
+            t.src_flags & (src_m2::RAM_PRESENT | src_m2::VRAM_PRESENT),
+            0
+        );
+        assert_eq!(t.src_flags & src_m2::VRAM_ADLX, 0);
+    }
+
+    #[test]
+    fn t12_the_ffff_sentinel_is_never_a_measurement() {
+        let mut s = full();
+        s.cpu = Metric::live(0xFFFF, Source::GetSystemTimes);
+        s.ram = Metric::live((0xFFFF, 0xFFFF), Source::GlobalMemoryStatusEx);
+        s.vram = Metric::live((100, 0xFFFF), Source::Adlx);
+        s.gpu = Metric::live(0xFFFF, Source::Adlx);
+        assert_eq!(
+            Service::telem_from(&s),
+            Telem::placeholder(17),
+            "every metric was a sentinel"
+        );
+        // Firmware mirror: even a forged frame with presence set is rejected.
+        let forged = Telem {
+            cpu_x10: 0xFFFF,
+            ram_used_mib: 0xFFFF,
+            ram_total_mib: 0xFFFF,
+            gpu_gfx_x10: 0xFFFF,
+            vram_used_mib: 0xFFFF,
+            vram_total_mib: 0xFFFF,
+            src_flags: ALL_FLAGS,
+            ..Telem::default()
+        };
+        assert_eq!(
+            proto::system_availability(true, &forged),
+            proto::SystemAvail {
+                cpu: false,
+                ram: false,
+                gpu: false,
+                vram: false
+            }
+        );
+    }
+
+    #[test]
+    fn t13_values_above_the_supported_limits_are_rejected() {
+        // 100 GiB cannot ride a u16 MiB field: refused, not wrapped.
+        assert!(check_used_total(
+            crate::availability::mib(7 << 30),
+            crate::availability::mib(100 << 30)
+        )
+        .is_err());
+        assert!(check_used_total(70_000, 80_000).is_err());
+        assert!(check_pct_x10(100.1).is_err());
+        let mut s = full();
+        s.gpu = Metric::live(1001, Source::Adlx); // 100.1 %
+        s.cpu = Metric::live(1001, Source::GetSystemTimes);
+        let t = Service::telem_from(&s);
+        assert_eq!(
+            t.src_flags & (src_m2::CPU_PRESENT | src_m2::GPU_PRESENT | src_m2::GPU_ADLX),
+            0
+        );
+        // The limits themselves are valid.
+        s.gpu = Metric::live(1000, Source::Adlx);
+        assert_ne!(Service::telem_from(&s).src_flags & src_m2::GPU_PRESENT, 0);
+        assert_eq!(check_used_total(65534, 65534), Ok((65534, 65534)));
+    }
+
+    #[test]
+    fn t14_legacy_frames_keep_the_exact_m5_m5b_interpretation() {
+        // The M5b harness fixture (ui_capture.telem_bytes): Strata healthy-ish, no bit 8..13.
+        let legacy_ok = Telem {
+            cpu_x10: 420,
+            ram_used_mib: 12698,
+            ram_total_mib: 32768,
+            gpu_gfx_x10: 380,
+            vram_used_mib: 12697,
+            vram_total_mib: 16384,
+            strata_state: 1,
+            src_flags: 0x0009, // GPU_PMLOG | VRAM_DXGI: the old harness "ok" flags
+            ..Telem::default()
+        };
+        assert!(!src_m2::is_m2_frame(legacy_ok.src_flags));
+        assert_eq!(
+            proto::system_availability(true, &legacy_ok),
+            proto::SystemAvail {
+                cpu: true,
+                ram: true,
+                gpu: true,
+                vram: true
+            }
+        );
+        // Legacy zero is a displayed 0 % (M5b U5b), exactly as before.
+        let legacy_zero = Telem {
+            src_flags: src_flag::STRATA_DOWN,
+            gpu_gfx_x10: 0,
+            ..legacy_ok
+        };
+        let a = proto::system_availability(true, &legacy_zero);
+        assert!(a.cpu && a.gpu);
+        // Strata-down and no-key legacy frames never touch system availability.
+        for flags in [src_flag::STRATA_DOWN, src_flag::STRATA_NO_KEY, 0] {
+            let t = Telem {
+                src_flags: flags,
+                ..legacy_ok
+            };
+            assert_eq!(
+                proto::system_availability(true, &t),
+                proto::SystemAvail {
+                    cpu: true,
+                    ram: true,
+                    gpu: true,
+                    vram: true
+                },
+                "flags {flags:#06x}"
+            );
+        }
+        // And the placeholder the host sends when nothing is valid is still byte-exact.
+        assert_eq!(
+            Service::telem_from(&Snapshot::fresh()).to_payload(),
+            Telem::placeholder(0).to_payload()
+        );
+    }
+
+    #[test]
+    fn t15_contradictory_source_and_presence_bits_follow_the_documented_rules() {
+        // Rule: bits 12/13 never grant availability; presence governs.
+        let base = Telem {
+            gpu_gfx_x10: 500,
+            vram_used_mib: 100,
+            vram_total_mib: 200,
+            ..Telem::default()
+        };
+        let adlx_only = Telem {
+            src_flags: src_flag::STRATA_DOWN | src_m2::GPU_ADLX | src_m2::VRAM_ADLX,
+            ..base
+        };
+        assert_eq!(src_m2::contradictions(adlx_only.src_flags).len(), 2);
+        assert_eq!(
+            proto::system_availability(true, &adlx_only),
+            proto::SystemAvail {
+                cpu: false,
+                ram: false,
+                gpu: false,
+                vram: false
+            },
+            "a source bit must not make the metric available"
+        );
+        // Presence without a source bit is legal (source bits are informational).
+        let present_only = Telem {
+            src_flags: src_flag::STRATA_DOWN | src_m2::GPU_PRESENT | src_m2::VRAM_PRESENT,
+            ..base
+        };
+        assert!(src_m2::contradictions(present_only.src_flags).is_empty());
+        assert!(proto::system_availability(true, &present_only).gpu);
+        assert!(proto::system_availability(true, &present_only).vram);
+        // One presence bit never implies another.
+        let cpu_only = Telem {
+            src_flags: src_flag::STRATA_DOWN | src_m2::CPU_PRESENT,
+            ..base
+        };
+        let a = proto::system_availability(true, &cpu_only);
+        assert!(a.cpu && !a.ram && !a.gpu && !a.vram);
+        // Reserved bits and NO_KEY on an M2 frame are contradictions named by the rules.
+        assert!(!src_m2::contradictions(0xC000 | src_m2::CPU_PRESENT).is_empty());
+        assert!(!src_m2::contradictions(src_flag::STRATA_NO_KEY | src_m2::CPU_PRESENT).is_empty());
+        // The host never produces one of these, whatever the snapshot says.
+        let mut s = full();
+        s.gpu = Metric::live(615, Source::Pdh); // not ADLX -> present, but no source bit
+        let t = Service::telem_from(&s);
+        assert_ne!(t.src_flags & src_m2::GPU_PRESENT, 0);
+        assert_eq!(
+            t.src_flags & src_m2::GPU_ADLX,
+            0,
+            "source bit only for a genuinely ADLX metric"
+        );
+        assert!(src_m2::contradictions(t.src_flags).is_empty());
+        for which in ["cpu", "ram", "gpu", "vram"] {
+            assert!(src_m2::contradictions(one_absent(which).src_flags).is_empty());
+        }
+    }
+
+    #[test]
+    fn t16_sequence_wrap_and_crc_stay_correct_for_m2_frames() {
+        let mut s = full();
+        let mut frames = Vec::new();
+        for i in 0..520u32 {
+            s.seq = (i % 256) as u8;
+            let mut t = Service::telem_from(&s);
+            t.seq = s.seq;
+            frames.extend(proto::build_frame(proto::msg::TELEM, &t.to_payload()).unwrap());
+        }
+        let mut buf = frames;
+        let parsed = proto::parse_frames(&mut buf);
+        assert!(buf.is_empty());
+        assert_eq!(parsed.len(), 520);
+        let mut last: Option<u8> = None;
+        for p in parsed {
+            let inc = p.expect("CRC must verify");
+            let t = Telem::from_payload(&inc.payload).unwrap();
+            assert_eq!(t.src_flags, ALL_FLAGS);
+            if let Some(prev) = last {
+                assert_eq!(proto::seq_classify(t.seq, prev), proto::SeqMove::InOrder);
+            }
+            last = Some(t.seq);
+        }
+    }
+
+    #[test]
+    fn t17_frame_size_and_field_offsets_are_unchanged() {
+        let t = Service::telem_from(&full());
+        let payload = t.to_payload();
+        assert_eq!(payload.len(), proto::TELEM_PAYLOAD_LEN);
+        let f = proto::build_frame(proto::msg::TELEM, &payload).unwrap();
+        assert_eq!(f.len(), 43);
+        assert_eq!(u16::from_be_bytes([f[4], f[5]]), 36);
+        let at = |off: usize| u16::from_be_bytes([f[6 + off], f[6 + off + 1]]);
+        assert_eq!(at(proto::off::CPU_X10), 125);
+        assert_eq!(at(proto::off::RAM_USED_MIB), 14069);
+        assert_eq!(at(proto::off::RAM_TOTAL_MIB), 31910);
+        assert_eq!(at(proto::off::GPU_GFX_X10), 615);
+        assert_eq!(at(proto::off::VRAM_USED_MIB), 980);
+        assert_eq!(at(proto::off::VRAM_TOTAL_MIB), 16304);
+        assert_eq!(at(proto::off::SRC_FLAGS), 0x3F40);
+        assert_eq!(f[6 + proto::off::STRATA_STATE], 0);
+        assert_eq!(*f.last().unwrap(), proto::crc8(&f[2..6 + 36]));
+    }
+
+    #[test]
+    fn operator_disabled_metrics_are_absent_and_say_why() {
+        let mut svc = Service::new(Config {
+            com: None,
+            duration_ms: Some(0),
+            pdh_cross_check: false,
+            disable: vec!["cpu".into(), "vram".into()],
+            ..Config::default()
+        });
+        svc.tick();
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+        let s = svc.tick();
+        for m in [&s.cpu.reason, &s.vram.reason] {
+            assert_eq!(m.as_deref(), Some(OPERATOR_DISABLED));
+        }
+        assert!(!s.cpu.available && !s.vram.available);
+        let t = Service::telem_from(&s);
+        assert_eq!(
+            t.src_flags & (src_m2::CPU_PRESENT | src_m2::VRAM_PRESENT | src_m2::VRAM_ADLX),
+            0
+        );
+        // The other two stay independent of the disabled ones.
+        assert_eq!(s.ram.available, t.src_flags & src_m2::RAM_PRESENT != 0);
     }
 
     fn hex(b: &[u8]) -> String {
@@ -712,13 +1350,19 @@ mod tests {
         // backslash is an escape pair.
         assert!(j.contains("\"value\": [979, 16304]"), "{j}");
         assert!(j.contains("PCI\\\\VEN_1002"), "identity not escaped: {j}");
-        assert!(j.contains("\\\\GPU Adapter Memory"), "counter path not escaped: {j}");
+        assert!(
+            j.contains("\\\\GPU Adapter Memory"),
+            "counter path not escaped: {j}"
+        );
         let chars: Vec<char> = j.chars().collect();
         let mut i = 0usize;
         while i < chars.len() {
             if chars[i] == '\\' {
                 assert!(
-                    matches!(chars.get(i + 1), Some('\\') | Some('"') | Some('n') | Some('t') | Some('r') | Some('u')),
+                    matches!(
+                        chars.get(i + 1),
+                        Some('\\') | Some('"') | Some('n') | Some('t') | Some('r') | Some('u')
+                    ),
                     "invalid escape in: {j}"
                 );
                 i += 2;

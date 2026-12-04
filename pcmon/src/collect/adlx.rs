@@ -235,14 +235,20 @@ impl Adlx {
                 let _ = terminate();
                 return Err(format!("GetGPUs failed: {}", res_name(r)));
             }
-            let size = slot_fn::<unsafe extern "system" fn(*mut c_void) -> u32>(list, slot::gpu_list::SIZE)
-                .map(|f| f(list))
-                .unwrap_or(0);
+            let size = slot_fn::<unsafe extern "system" fn(*mut c_void) -> u32>(
+                list,
+                slot::gpu_list::SIZE,
+            )
+            .map(|f| f(list))
+            .unwrap_or(0);
             let at = slot_fn::<FnAt>(list, slot::gpu_list::AT_GPU_LIST);
             let mut found = Vec::new();
             for i in 0..size {
                 let mut one: *mut c_void = std::ptr::null_mut();
-                let ok = at.map(|f| f(list, i, &mut one)).map(succeeded).unwrap_or(false);
+                let ok = at
+                    .map(|f| f(list, i, &mut one))
+                    .map(succeeded)
+                    .unwrap_or(false);
                 if !ok || one.is_null() {
                     continue;
                 }
@@ -266,7 +272,10 @@ impl Adlx {
                 unsafe { terminate() };
                 return Err(format!(
                     "no ADLX adapter matching {want_device}; saw {:?}",
-                    all_gpus.iter().map(|g| g.device_id.as_str()).collect::<Vec<_>>()
+                    all_gpus
+                        .iter()
+                        .map(|g| g.device_id.as_str())
+                        .collect::<Vec<_>>()
                 ));
             }
         };
@@ -298,13 +307,16 @@ impl Adlx {
         let (mut supports_usage, mut supports_vram) = (false, false);
         if succeeded(r) && !support.is_null() {
             unsafe {
-                if let Some(f) = slot_fn::<FnOutBool>(support, slot::support::IS_SUPPORTED_GPU_USAGE) {
+                if let Some(f) =
+                    slot_fn::<FnOutBool>(support, slot::support::IS_SUPPORTED_GPU_USAGE)
+                {
                     let mut b = 0u8;
                     if succeeded(f(support, &mut b)) {
                         supports_usage = b != 0;
                     }
                 }
-                if let Some(f) = slot_fn::<FnOutBool>(support, slot::support::IS_SUPPORTED_GPU_VRAM) {
+                if let Some(f) = slot_fn::<FnOutBool>(support, slot::support::IS_SUPPORTED_GPU_VRAM)
+                {
                     let mut b = 0u8;
                     if succeeded(f(support, &mut b)) {
                         supports_vram = b != 0;
@@ -338,7 +350,8 @@ impl Adlx {
     /// Ask ADLX to sample once per second and start its tracking loop.
     pub fn begin(&mut self, interval_ms: i32) -> Result<(), String> {
         unsafe {
-            if let Some(f) = slot_fn::<FnSetInterval>(self.perf, slot::perf::SET_SAMPLING_INTERVAL) {
+            if let Some(f) = slot_fn::<FnSetInterval>(self.perf, slot::perf::SET_SAMPLING_INTERVAL)
+            {
                 let r = f(self.perf, interval_ms);
                 if !succeeded(r) {
                     return Err(format!("SetSamplingInterval: {}", res_name(r)));
@@ -374,13 +387,21 @@ impl Adlx {
             if let Some(f) = slot_fn::<FnOutF64>(m, slot::metrics::GPU_USAGE) {
                 let mut v = 0f64;
                 let rr = f(m, &mut v);
-                out.gpu_use_pct = if succeeded(rr) { Some(v) } else { Some(f64::NAN) };
+                out.gpu_use_pct = if succeeded(rr) {
+                    Some(v)
+                } else {
+                    Some(f64::NAN)
+                };
                 out.gpu_use_res = rr;
             }
             if let Some(f) = slot_fn::<FnOutI32>(m, slot::metrics::GPU_VRAM) {
                 let mut v = 0i32;
                 let rr = f(m, &mut v);
-                out.vram_used_mib = if succeeded(rr) { Some(v.max(0) as u32) } else { None };
+                out.vram_used_mib = if succeeded(rr) {
+                    Some(v.max(0) as u32)
+                } else {
+                    None
+                };
                 out.vram_res = rr;
             }
             if let Some(f) = slot_fn::<FnOutF64>(m, slot::metrics::GPU_TEMPERATURE) {
@@ -543,9 +564,17 @@ mod tests {
             }
         };
         assert_eq!(a.info.device_id, "7590", "pinned the wrong adapter");
-        assert!(a.info.pnp.contains("VEN_1002"), "unexpected vendor: {}", a.info.pnp);
+        assert!(
+            a.info.pnp.contains("VEN_1002"),
+            "unexpected vendor: {}",
+            a.info.pnp
+        );
         // Measured in §3A: ADLX reports the real 16 GB, unlike WMI.
-        assert!(a.info.total_vram_mib > 8 * 1024, "suspicious capacity: {}", a.info.total_vram_mib);
+        assert!(
+            a.info.total_vram_mib > 8 * 1024,
+            "suspicious capacity: {}",
+            a.info.total_vram_mib
+        );
         assert_eq!(a.info.gpu_type, GPU_TYPE_DISCRETE);
         // The integrated adapter must have been enumerated and rejected, not selected.
         assert!(a.all_gpus.iter().any(|g| !g.is_target));
@@ -557,7 +586,10 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(1200));
         let s = a.sample().expect("second sample");
         if let Some(v) = s.vram_used_mib {
-            assert!(v > 0 && v < a.info.total_vram_mib, "VRAM used {v} implausible");
+            assert!(
+                v > 0 && v < a.info.total_vram_mib,
+                "VRAM used {v} implausible"
+            );
         }
         if let Some(u) = s.gpu_use_pct {
             if u.is_finite() {
