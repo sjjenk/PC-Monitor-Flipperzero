@@ -4,8 +4,89 @@ A Flipper Zero app that shows your Windows PC's **CPU, RAM, GPU and VRAM** on th
 128×64 screen, fed over the USB cable by a small host program - plus the test harnesses that
 prove each link actually works instead of assuming it does.
 
-If you only want to run something safe right now, jump to
-[§8 Safe commands](#8-safe-commands-you-can-run-right-now).
+**To start showing live PC telemetry on the Flipper, go to
+[§0 Start the telemetry](#0-start-the-telemetry).** If you only want to run something safe
+right now, jump to [§8 Safe commands](#8-safe-commands-you-can-run-right-now).
+
+---
+
+## 0. Start the telemetry
+
+Two programs have to be running: the **PC Monitor app on the Flipper** and the **`pcmon`
+companion on the PC**. Nothing starts automatically (no service, no login item).
+
+### One-time setup (skip if already done)
+
+```powershell
+# On the PC, from the repo root: build the companion
+cargo build --manifest-path pcmon/Cargo.toml          # -> pcmon\target\debug\pcmon.exe
+
+# Build and install the Flipper app (Flipper plugged in)
+cd flipper/applications_user/pc_monitor
+ufbt mode=release                                      # must print: APPCHK  Target: 7, API: 88.2
+ufbt launch                                            # installs to /ext/apps/USB/pc_monitor.fap and starts it
+cd ../../..
+```
+
+Requirements: the Flipper on firmware 1.5.1 over USB, the AMD driver installed (it provides
+`amdadlx64.dll`, which GPU and VRAM need), and Rust plus ufbt on the PC.
+
+### Every time you want telemetry
+
+1. **On the Flipper:** open **Apps -> USB -> PC Monitor**. It switches the USB profile to dual
+   CDC, so the PC gains a second serial port. `COM3` stays the Flipper's CLI and **`COM4`
+   becomes the monitor port** after a few seconds. The screen shows `--` and `no PC` until the
+   PC starts sending.
+2. **On the PC**, from the repo root:
+
+   ```powershell
+   .\pcmon\target\debug\pcmon.exe run --com COM4
+   ```
+
+   It sends one reading per second until you press **Ctrl+C**. Within a couple of seconds
+   the four quadrants (CPU, RAM, GPU, VRAM) fill in and the header tag changes to `live`.
+   If you start it before the Flipper app is open, it keeps retrying every second and
+   connects as soon as `COM4` appears.
+3. **To stop:** press **Ctrl+C** on the PC, then **BACK** on the Flipper. BACK removes `COM4`
+   and hands the Flipper's normal USB profile back.
+
+### On the Flipper
+
+| key | does |
+|---|---|
+| **UP / DOWN** | cycle the display style: 1 percentage + bars, 2 used/total for RAM and VRAM, 3 circular |
+| **LEFT / RIGHT** | switch between the PC screen and the Strata screen (Strata shows `--` until M3 exists) |
+| **OK** | ask the PC for a rescan |
+| **BACK** | exit and restore normal USB |
+
+A metric that cannot be measured shows `--`, never a made-up `0`. If the PC stops sending, all
+four go to `--` after about 3 seconds; if you unplug and replug the cable they come back by
+themselves within a couple of seconds.
+
+### Useful `pcmon run` options
+
+| option | does |
+|---|---|
+| `--com COM4` | the monitor port (use whatever number Windows gave it) |
+| `--interval 1000` | sampling period in ms |
+| `--duration 60000` | stop by itself after this many ms (default: run until Ctrl+C) |
+| `--disable gpu` | force a metric to show `--`; any of `cpu,ram,gpu,vram`, comma separated |
+| `--wire-log path.jsonl` | write a diagnostic log of the frames sent and the Flipper's replies |
+
+### If something is wrong
+
+* **Only one program can own `COM4`.** Close any other tool using it
+  (`m5_sink_test.py`, `m2_device_test.py inject`, a second `pcmon`) or `pcmon` cannot open it.
+* **Not sure which port is the monitor?** `python tools\flipper_cli.py --probe` classifies the
+  Flipper's ports (`cli` vs the monitor one). Pass the monitor port to `--com`.
+* **`COM4` never appears:** the app is not running, or the Flipper is locked on another USB
+  profile. Re-open PC Monitor from the Apps menu and wait a few seconds.
+* **GPU and VRAM show `--` but CPU and RAM work:** `amdadlx64.dll` is missing or the AMD
+  driver is not the one for the RX 9060 XT. `pcmon` prints the reason at startup
+  (`ADLX unavailable (...)`).
+* **`pcmon.exe` is the debug build**, which is what all testing used. A release build is
+  `cargo build --release --manifest-path pcmon/Cargo.toml` -> `pcmon\target\release\pcmon.exe`
+  (not separately tested).
 
 ---
 
@@ -151,7 +232,7 @@ Availability, the honest part:
 | **M1** | prove USB CDC carries our frames byte-exactly | done, **7/7** (10,000 frames, 0 mismatched batches, ~245 frames/s) | `g1_regression_10k.json`, `g1_10k.json`, `docs/m1-probe.md` |
 | **M5** | the product-shaped monitor app, host-as-sink behaviour | done, **13/13** | `m5_sink.json`, `docs/m5-monitor-app.md` |
 | **M5b** | readable dashboard: 4 quadrants, 3 styles, Strata screen | done, **52/53** - the one failure (`U11`, drawing-thread free stack) is deliberate and documented | `m5_ui.json`, `docs/m5b-ui-redesign.md` |
-| **M2** | real PC telemetry instead of placeholders | **host side running**: 73/73 unit tests, 19/19 protocol-parity gates, 4/4 metrics live on this PC. **Wire + firmware side not started** | `artifacts/m2/*`, `docs/m2-verification.md` §8 |
+| **M2** | real PC telemetry instead of placeholders | **done end to end (2026-12-04)**: 103/103 unit tests, 23/23 protocol-parity gates, per-metric presence bits (`src_flags_m2`), firmware updated, live host-to-Flipper telemetry shown on the device, dGPU load gate 5/5, device gates 23/23 + 10/10, G1 7/7, M5 13/13, M5b 52/53 | `artifacts/m2/final_20261204/`, `docs/m2-verification.md` §9 |
 | **M3** | Strata collectors (the other companion app) | not started | - |
 | **M4** | final `STATIC` payload layout | not started | - |
 
@@ -160,7 +241,7 @@ What M2 already does on this PC (`artifacts/m2/host_snapshot.json`):
 ```
 CPU   live   0.5 - 5.8 %          GetSystemTimes
 RAM   live   13,299-14,186 / 31,910 MiB   GlobalMemoryStatusEx
-GPU   live   0 % (idle)           ADLX 1.5.0.124, pinned to DEV_7590
+GPU   live   0 % idle, 96 % under load   ADLX 1.5.0.124, pinned to DEV_7590
 VRAM  live   777 / 16,304 MiB     ADLX; PDH agrees to 0.7 MiB when bound explicitly
 ```
 
@@ -172,10 +253,10 @@ All of these are **host-only** - no Flipper, no device risk - and they write onl
 tell them to.
 
 ```powershell
-# 1. Host collector unit tests  -> expect: 73 passed; 0 failed
+# 1. Host collector unit tests  -> expect: 103 passed; 0 failed
 cargo test --manifest-path pcmon/Cargo.toml -- --test-threads=1
 
-# 2. Rust wire format vs the frozen C headers -> expect: protocol parity: 19/19 gates
+# 2. Rust wire format vs the frozen C headers -> expect: protocol parity: 23/23 gates
 cargo run --quiet --manifest-path pcmon/Cargo.toml --bin gen_protocol -- --check --json-out artifacts/m2/protocol_parity.json
 
 # 3. Take a real 6-second reading from this PC -> expect: live_metrics 4
@@ -201,8 +282,11 @@ selftest overwrote one.
 ```
 pcmon sample|run [--com COM4] [--baud 9600] [--interval 1000] [--duration 30000]
       [--json-out PATH] [--wire-log PATH] [--device DEV_7590] [--device-id 0x7590]
-      [--pdh-instance luid_...] [--no-pdh]
+      [--pdh-instance luid_...] [--no-pdh] [--disable cpu,ram,gpu,vram]
 ```
+
+(`sample` is host-only: it reads the PC and writes a summary, opening no port. `run` is the
+live link described in [§0](#0-start-the-telemetry).)
 
 ---
 
@@ -292,13 +376,13 @@ Things to know before you run them:
 
 ## 13. Not done yet
 
-1. **The wire + firmware half of M2**: add the presence bits to the spec, teach `pc_monitor.c` to
-   honour them, rebuild, and re-run the M5/M5b regression.
-2. **A device-connected M2 run**: feed real telemetry to the Flipper over COM4 and gate the
-   screen on it.
-3. **A dGPU load gate**: GPU utilisation is currently proven at idle only, because no scriptable
-   workload on this PC stresses the discrete card.
-4. **M3 (Strata collectors)** and **M4 (`STATIC` layout)**.
+1. **M3 (Strata collectors)** and **M4 (`STATIC` layout)**. Until then the Strata screen shows
+   `--` by design.
+2. **Autostart.** `pcmon` has to be started by hand (see [§0](#0-start-the-telemetry)); there
+   is no service, scheduled task or login item.
+3. Small leftovers from the M2 final run, listed in `docs/m2-verification.md` §9.6: GuiSrv free
+   stack measured 924 B against the accepted 948 B, DXGI is still unavailable on this PC, and
+   styles 2 and 3 were checked with injected frames rather than the live companion.
 
 ---
 
