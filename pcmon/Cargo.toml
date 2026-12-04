@@ -1,0 +1,20 @@
+[package]
+name = "pcmon"
+version = "0.1.0"
+edition = "2021"
+description = "Host-side Windows telemetry collector for the Flipper Zero PC Monitor dashboard (M2)"
+
+[lib]
+name = "pcmon"
+path = "src/lib.rs"
+
+# src/main.rs and src/bin/*.rs are picked up by cargo's standard layout.
+
+# No third-party dependencies on purpose: the host side is std plus direct Win32 and
+# ADLX C ABI calls, so the supply chain stays auditable and the binary needs nothing at
+# runtime beyond amdadlx64.dll, which the AMD driver installs.
+[dependencies]
+
+[profile.release]
+opt-level = 2
+lto = "thin"

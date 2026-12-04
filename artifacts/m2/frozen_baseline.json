@@ -1,0 +1,437 @@
+{
+  "accepted_evidence": {
+    "artifacts/screens/ui_capture.json": {
+      "exists": true,
+      "gates": [
+        {
+          "declared_passed": 52,
+          "declared_total": 53,
+          "failed_gates": [
+            "U11 drawing thread free stack >= 1200 B (app-reported)"
+          ],
+          "passed": 52,
+          "path": "(root)",
+          "total": 53
+        }
+      ],
+      "sha256": "7ccc93340b64952b4052143dbd5898b3b4ed4a067ef4a0c230b0410a47337a9e"
+    },
+    "g1_10k.json": {
+      "exists": true,
+      "gates": [],
+      "sha256": "829c25c2497c2075f135cce21ac4916b790fb55893210535758eb7bf44e4c828"
+    },
+    "g1_final.json": {
+      "exists": true,
+      "gates": [],
+      "sha256": "ca64e63d933f4de7ec164556a837b14102441b6ac4d39b54d9043fdbcb343d5c"
+    },
+    "g1_full.json": {
+      "exists": true,
+      "gates": [],
+      "sha256": "ac0b6076842552242744388d34eb18833ed652fb40297b08801189d1f058b092"
+    },
+    "g1_regression_10k.json": {
+      "exists": true,
+      "gates": [],
+      "sha256": "8aa5ca2f4cc44b85472d41fbed6e377e66614e2c4c6d7cfa803aeeb2f308f908"
+    },
+    "m5_sink.json": {
+      "exists": true,
+      "gates": [
+        {
+          "declared_passed": 13,
+          "declared_total": 13,
+          "failed_gates": [],
+          "passed": 13,
+          "path": "(root)",
+          "total": 13
+        }
+      ],
+      "sha256": "742f95383bcacba720fb3a105c70fb3c386b95614e103ca943d9aafb34483b93"
+    },
+    "m5_ui.json": {
+      "exists": true,
+      "gates": [
+        {
+          "declared_passed": 52,
+          "declared_total": 53,
+          "failed_gates": [
+            "U11 drawing thread free stack >= 1200 B (app-reported)"
+          ],
+          "passed": 52,
+          "path": "/ui_capture",
+          "total": 53
+        }
+      ],
+      "sha256": "02697d76eaa9086a5bda90b763cf7192d79f0b6e1a59fbbf80cb785617da6c07"
+    }
+  },
+  "bad_frozen": [],
+  "env": {
+    "artifacts_screens_png_bytes": 0,
+    "artifacts_screens_png_count": 0,
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "com_ports": [
+      {
+        "description": "USB Serial Device (COM3)",
+        "device": "COM3",
+        "hwid": "USB VID:PID=0483:5740 SER=FLIP_IR0TEG",
+        "serial": "FLIP_IR0TEG"
+      },
+      {
+        "description": "Communications Port (COM1)",
+        "device": "COM1",
+        "hwid": "ACPI\\PNP0501\\0",
+        "serial": null
+      }
+    ],
+    "cpu": {
+      "MaxClockSpeed": 4701,
+      "Name": "AMD Ryzen 5 7600X 6-Core Processor             ",
+      "NumberOfCores": 6,
+      "NumberOfLogicalProcessors": 12
+    },
+    "gpus_pnp": [
+      {
+        "FriendlyName": "Parsec Virtual Display Adapter",
+        "InstanceId": "ROOT\\DISPLAY\\0000"
+      },
+      {
+        "FriendlyName": "Meta Virtual Monitor",
+        "InstanceId": "ROOT\\DISPLAY\\0001"
+      },
+      {
+        "FriendlyName": "AMD Radeon RX 9060 XT",
+        "InstanceId": "PCI\\VEN_1002&DEV_7590&SUBSYS_24291458&REV_C0\\6&16604BAA&0&00000009"
+      },
+      {
+        "FriendlyName": "AMD Radeon(TM) Graphics",
+        "InstanceId": "PCI\\VEN_1002&DEV_164E&SUBSYS_88771043&REV_C7\\4&1EBE6A9C&0&0041"
+      }
+    ],
+    "gpus_wmi": [
+      {
+        "AdapterRAM": null,
+        "CurrentHorizontalResolution": null,
+        "CurrentVerticalResolution": null,
+        "DeviceID": "VideoController1",
+        "DriverDate": "/Date(1706140800000)/",
+        "DriverVersion": "0.45.0.0",
+        "Name": "Parsec Virtual Display Adapter",
+        "PnPDeviceID": "ROOT\\DISPLAY\\0000"
+      },
+      {
+        "AdapterRAM": null,
+        "CurrentHorizontalResolution": null,
+        "CurrentVerticalResolution": null,
+        "DeviceID": "VideoController2",
+        "DriverDate": "/Date(1762387200000)/",
+        "DriverVersion": "5.3.57.114",
+        "Name": "Meta Virtual Monitor",
+        "PnPDeviceID": "ROOT\\DISPLAY\\0001"
+      },
+      {
+        "AdapterRAM": 4293918720,
+        "CurrentHorizontalResolution": 2560,
+        "CurrentVerticalResolution": 1440,
+        "DeviceID": "VideoController3",
+        "DriverDate": "/Date(1794960000000)/",
+        "DriverVersion": "32.0.32029.2010",
+        "Name": "AMD Radeon RX 9060 XT",
+        "PnPDeviceID": "PCI\\VEN_1002&DEV_7590&SUBSYS_24291458&REV_C0\\6&16604BAA&0&00000009"
+      },
+      {
+        "AdapterRAM": 536870912,
+        "CurrentHorizontalResolution": 2560,
+        "CurrentVerticalResolution": 1440,
+        "DeviceID": "VideoController4",
+        "DriverDate": "/Date(1794873600000)/",
+        "DriverVersion": "32.0.21045.29003",
+        "Name": "AMD Radeon(TM) Graphics",
+        "PnPDeviceID": "PCI\\VEN_1002&DEV_164E&SUBSYS_88771043&REV_C7\\4&1EBE6A9C&0&0041"
+      }
+    ],
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "sdk_expected": "1.5.1 / API 88.2 (enforced by tools/fap_meta.py --require-api/--require-target)",
+    "ufbt_home_exists": true,
+    "ui_capture_import_error": null,
+    "windows": {
+      "BuildNumber": "26300",
+      "Caption": "Microsoft Windows 11 Home",
+      "FreePhysicalMemoryKB": null,
+      "InstallDate": "/Date(1768198950000)/",
+      "TotalVisibleMemoryKB": null,
+      "Version": "10.0.26300"
+    },
+    "wmi_adapter_ram_is_unreliable": true,
+    "wmi_adapter_ram_note": "Win32_VideoController.AdapterRAM is a 32-bit field: this box reports ~4.29 GB for a 16 GB RX 9060 XT. VRAM totals must come from ADLX/DXGI, never from WMI."
+  },
+  "frozen": {
+    "flipper/applications_user/cdc_probe/cdc_probe.c": {
+      "expected": "5313f75f1ff30b89c10618b40a51b4eea96bb471d8d1bc61cd1303db81022b3a",
+      "match": true,
+      "pinned_by": "m5_sink_test.FROZEN",
+      "sha256": "5313f75f1ff30b89c10618b40a51b4eea96bb471d8d1bc61cd1303db81022b3a"
+    },
+    "flipper/applications_user/cdc_probe/proto.h": {
+      "expected": "ecb9b6708b2671ec65d55710b48b4eda41941f39b6312add1b4229d6a730478a",
+      "match": true,
+      "pinned_by": "m5_sink_test.FROZEN",
+      "sha256": "ecb9b6708b2671ec65d55710b48b4eda41941f39b6312add1b4229d6a730478a"
+    },
+    "g1_10k.json": {
+      "expected": "829c25c2497c2075f135cce21ac4916b790fb55893210535758eb7bf44e4c828",
+      "match": true,
+      "pinned_by": "m5_sink_test.FROZEN",
+      "sha256": "829c25c2497c2075f135cce21ac4916b790fb55893210535758eb7bf44e4c828"
+    },
+    "tools/cdc_loopback_test.py": {
+      "expected": "b737907523a934864a9028490a833a8900e202bfac4d75aa20c9c5a4c21536e1",
+      "match": true,
+      "pinned_by": "m5_sink_test.FROZEN",
+      "sha256": "b737907523a934864a9028490a833a8900e202bfac4d75aa20c9c5a4c21536e1"
+    }
+  },
+  "generated_utc": "2026-12-04T03:36:08Z",
+  "git": "not a git work tree - hashes are the only change detector",
+  "harness_framing_constants": {
+    "hdr_len": 6,
+    "magic": [
+      247,
+      80
+    ],
+    "max_payload": 64,
+    "msg_types": {
+      "HELLO": 1,
+      "PING": 5,
+      "REQ_SCAN": 4,
+      "STATIC": 2,
+      "TELEM": 3
+    },
+    "overhead": 7,
+    "version": 1
+  },
+  "m2_expected_files": {
+    "artifacts/m2/frozen_baseline.json": true,
+    "artifacts/m2/proto_width.json": true,
+    "docs/m2-hardware-collectors.md": true,
+    "docs/m2-protocol-integration.md": true,
+    "docs/m2-telemetry-architecture.md": true,
+    "docs/m2-verification.md": true,
+    "pcmon/Cargo.toml": true,
+    "third_party/adlx": true
+  },
+  "proto_h_copies": {
+    "byte_identical": true,
+    "digests": {
+      "cdc_probe": "ecb9b6708b2671ec65d55710b48b4eda41941f39b6312add1b4229d6a730478a",
+      "pc_monitor": "ecb9b6708b2671ec65d55710b48b4eda41941f39b6312add1b4229d6a730478a"
+    }
+  },
+  "protocol_json": {
+    "frozen_keys": [
+      "spec",
+      "version",
+      "frame",
+      "messages",
+      "telem_payload_len",
+      "telem_fields",
+      "static_payload_len",
+      "static_layout_status",
+      "src_flags",
+      "ping_payload_len",
+      "seq_rules",
+      "asserts"
+    ],
+    "frozen_keys_present": [
+      "spec",
+      "version",
+      "frame",
+      "messages",
+      "telem_payload_len",
+      "telem_fields",
+      "static_payload_len",
+      "static_layout_status",
+      "src_flags",
+      "ping_payload_len",
+      "seq_rules",
+      "asserts"
+    ],
+    "frozen_subset_sha256": "d13dda8be83d582b05d249a8cbccac41972905d7a7f89ca43af9337c84696c7b",
+    "missing_frozen_keys": [],
+    "sha256": "dd07c73b571efa13121f2bfb9b21c8f69d8a6dace0ca0926b67a78e4d5bb1c17",
+    "src_flags_bits_in_spec": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "top_level_keys": [
+      "asserts",
+      "frame",
+      "messages",
+      "notes",
+      "ping_payload_layouts",
+      "ping_payload_len",
+      "seq_rules",
+      "spec",
+      "src_flags",
+      "static_layout_status",
+      "static_payload_len",
+      "telem_fields",
+      "telem_payload_len",
+      "version"
+    ]
+  },
+  "purpose": "M2 Phase 0 baseline: frozen hashes, accepted gate counts, host/GPU environment",
+  "repo": "C:\\Dev\\flipper\\monitor",
+  "watch": {
+    "artifacts/screens/ui_capture.json": {
+      "bytes": 460548,
+      "exists": true,
+      "mtime_utc": "2026-12-03T18:35:42Z",
+      "role": "M5b raster gate summary",
+      "sha256": "7ccc93340b64952b4052143dbd5898b3b4ed4a067ef4a0c230b0410a47337a9e"
+    },
+    "docs/fap-compat.md": {
+      "bytes": 3584,
+      "exists": true,
+      "mtime_utc": "2026-12-03T03:54:17Z",
+      "role": "compat record",
+      "sha256": "24165eca421754ba9d1cac010ec3c6249337ce75308bb11b91c4a66d725027e7"
+    },
+    "docs/m1-probe.md": {
+      "bytes": 11013,
+      "exists": true,
+      "mtime_utc": "2026-12-03T03:54:58Z",
+      "role": "M1 record",
+      "sha256": "3e1c291f6a0ad9137b008b46dedc5fd7b5054b4e1030047e53cbfed6a0888892"
+    },
+    "docs/m5-monitor-app.md": {
+      "bytes": 7706,
+      "exists": true,
+      "mtime_utc": "2026-12-03T17:48:36Z",
+      "role": "M5 record",
+      "sha256": "dc3ebe829e8a7c810a83268219bdd5b73bb709a49b0d44e2c7772cac399a41f8"
+    },
+    "docs/m5b-ui-redesign.md": {
+      "bytes": 20667,
+      "exists": true,
+      "mtime_utc": "2026-12-03T17:48:46Z",
+      "role": "M5b record",
+      "sha256": "98001e2488a724ddc9c56cfc2262fc31e7f669ee607c5026bbfdd68399ed1aae"
+    },
+    "flipper/applications_user/pc_monitor/application.fam": {
+      "bytes": 1104,
+      "exists": true,
+      "mtime_utc": "2026-12-03T08:26:11Z",
+      "role": "stack size / metadata (expected to stay 4 KiB)",
+      "sha256": "32473912068c9ad622463f1d1db40f47ef92a333fd8f8d1149a37755f85563ed"
+    },
+    "flipper/applications_user/pc_monitor/pc_monitor.c": {
+      "bytes": 78555,
+      "exists": true,
+      "mtime_utc": "2026-12-03T17:30:45Z",
+      "role": "firmware under M2 change (expected to move)",
+      "sha256": "cd1894dfc710d873b4914f81179dd1280375977844e6b3b52b8c816d48768687"
+    },
+    "flipper/applications_user/pc_monitor/proto.h": {
+      "bytes": 4608,
+      "exists": true,
+      "mtime_utc": "2026-12-02T23:34:32Z",
+      "role": "app-side copy of the frozen header: MUST stay byte-identical to the probe copy",
+      "sha256": "ecb9b6708b2671ec65d55710b48b4eda41941f39b6312add1b4229d6a730478a"
+    },
+    "g1_10k.json": {
+      "bytes": 330,
+      "exists": true,
+      "mtime_utc": "2026-12-03T01:34:08Z",
+      "role": "G1 accepted evidence (also frozen)",
+      "sha256": "829c25c2497c2075f135cce21ac4916b790fb55893210535758eb7bf44e4c828"
+    },
+    "g1_final.json": {
+      "bytes": 330,
+      "exists": true,
+      "mtime_utc": "2026-12-03T01:37:10Z",
+      "role": "G1 evidence",
+      "sha256": "ca64e63d933f4de7ec164556a837b14102441b6ac4d39b54d9043fdbcb343d5c"
+    },
+    "g1_full.json": {
+      "bytes": 329,
+      "exists": true,
+      "mtime_utc": "2026-12-03T01:30:38Z",
+      "role": "G1 evidence",
+      "sha256": "ac0b6076842552242744388d34eb18833ed652fb40297b08801189d1f058b092"
+    },
+    "g1_regression_10k.json": {
+      "bytes": 330,
+      "exists": true,
+      "mtime_utc": "2026-12-03T03:52:17Z",
+      "role": "G1 regression evidence",
+      "sha256": "8aa5ca2f4cc44b85472d41fbed6e377e66614e2c4c6d7cfa803aeeb2f308f908"
+    },
+    "m5_sink.json": {
+      "bytes": 3134,
+      "exists": true,
+      "mtime_utc": "2026-12-03T18:41:26Z",
+      "role": "M5 accepted evidence",
+      "sha256": "742f95383bcacba720fb3a105c70fb3c386b95614e103ca943d9aafb34483b93"
+    },
+    "m5_ui.json": {
+      "bytes": 503790,
+      "exists": true,
+      "mtime_utc": "2026-12-03T17:46:32Z",
+      "role": "M5b accepted evidence",
+      "sha256": "02697d76eaa9086a5bda90b763cf7192d79f0b6e1a59fbbf80cb785617da6c07"
+    },
+    "protocol/v1/protocol.json": {
+      "bytes": 5345,
+      "exists": true,
+      "mtime_utc": "2026-12-03T05:48:09Z",
+      "role": "canonical spec: M2 may only ADD keys; see protocol_frozen_subset_sha256",
+      "sha256": "dd07c73b571efa13121f2bfb9b21c8f69d8a6dace0ca0926b67a78e4d5bb1c17"
+    },
+    "tools/cdc_loopback_test.py": {
+      "bytes": 21906,
+      "exists": true,
+      "mtime_utc": "2026-12-03T01:29:38Z",
+      "role": "G1 harness (also frozen)",
+      "sha256": "b737907523a934864a9028490a833a8900e202bfac4d75aa20c9c5a4c21536e1"
+    },
+    "tools/fap_meta.py": {
+      "bytes": 14605,
+      "exists": true,
+      "mtime_utc": "2026-12-03T03:01:44Z",
+      "role": "protocol conformance checker",
+      "sha256": "66acf7a1697da8c12f999205fdeea48eb51c180bf9d41293eb8b3ea2810c326f"
+    },
+    "tools/flipper_cli.py": {
+      "bytes": 4167,
+      "exists": true,
+      "mtime_utc": "2026-12-03T00:08:26Z",
+      "role": "CLI transport used by the harnesses",
+      "sha256": "e9b5f36a911dab094251ad5b666931bbba6741d6c28fc387134917f5bb42709f"
+    },
+    "tools/m5_sink_test.py": {
+      "bytes": 23831,
+      "exists": true,
+      "mtime_utc": "2026-12-03T05:58:13Z",
+      "role": "M5 acceptance harness - never edited to make M2 pass",
+      "sha256": "4e4827e97287a4182aef6c2c7fd7b087298abb47a45d06a563fae2bfbfb9f320"
+    },
+    "tools/ui_capture.py": {
+      "bytes": 66036,
+      "exists": true,
+      "mtime_utc": "2026-12-03T17:30:54Z",
+      "role": "M5b UI harness - never edited to make M2 pass",
+      "sha256": "9db8bae8db8ddceb88ee013c054fb11b98bfd13c7c6d88233957e5a4200aa6bc"
+    }
+  }
+}

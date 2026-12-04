@@ -1,0 +1,76 @@
+  PASS  T1 wedge table bounded (5 deg, +-64)  72 entries, max |sin64|=64, max |cos64|=64
+  PASS  T2 wedge counts 0/1/50/99 -> 0 spokes at 0%, 50% exact half  spokes for 0,1,50,99 = [0, 2, 36, 71] (0 = outline only, 2 = visible floor, 36 = exactly half of 72)
+  PASS  T3 99% does not close the circle  99% -> 71 of 72 wedges
+  PASS  T4 pct->wedge monotonic for every 0..100  0..100 all non-decreasing
+  PASS  T5 a complete dump parses; a stream-cut fragment is dropped  whole -> [1] rows=64; cut -> [3] (dump 2 tail + orphan SCRE rejected)
+  PASS  T6 raster decode: raw chunks -> pixels at the measured u8g2 offsets  1024 lit, expected 1024; first diffs []
+  PASS  T7 UITXT pairs with the frame it precedes, not the next one  dump 7 CPU='47' (marker cpu=470), dump 8 CPU='48' (marker cpu=480)
+  PASS  U0a layout macros readable from pc_monitor.c  26 defines parsed
+  PASS  U1 canvas dump readable over the CLI log stream  first complete dump id=1
+U1 gate ok: dump id=1 view=1 style=1
+plan armed: 15 steps, first dump id=1
+  captured s1_style1: dump 3 view=1 style=1 rows=64 link=1
+  captured s1_style2: dump 6 view=1 style=2 rows=64 link=1
+  captured s1_style3: dump 9 view=1 style=3 rows=64 link=1
+  captured s2_style1: dump 12 view=2 style=1 rows=64 link=1
+  captured s2_style2: dump 15 view=2 style=2 rows=64 link=1
+  captured s2_strata_down: dump 18 view=2 style=2 rows=64 link=1
+  captured s1_strata_down: dump 20 view=1 style=2 rows=64 link=1
+  captured pie_0: dump 23 view=1 style=3 rows=64 link=1
+  captured pie_1: dump 25 view=1 style=3 rows=64 link=1
+  captured pie_50: dump 27 view=1 style=3 rows=64 link=1
+  captured pie_99: dump 29 view=1 style=3 rows=64 link=1
+  captured pie_100: dump 31 view=1 style=3 rows=64 link=1
+  captured s1_no_data: dump 33 view=1 style=3 rows=64 link=0
+  diff_a: no fresh PING; raising DTR and re-injecting
+  captured diff_a: dump 37 view=1 style=1 rows=64 link=1
+  captured diff_b: dump 39 view=1 style=1 rows=64 link=1
+  PASS  U3 diff_a v1 st1  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 diff_b v1 st1  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 pie_0 v1 st3  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 pie_1 v1 st3  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 pie_100 v1 st3  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 pie_50 v1 st3  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 pie_99 v1 st3  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 s1_no_data v1 st3  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 s1_strata_down v1 st2  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 s1_style1 v1 st1  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 s1_style2 v1 st2  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 s1_style3 v1 st3  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 s2_strata_down v2 st2  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 s2_style1 v2 st1  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U3 s2_style2 v2 st2  dividers, containment, gutters, labels, no-debug text all clean
+  PASS  U4a five boundary captures present  captured ['0', '1', '100', '50', '99']
+  PASS  U4b 0% = outline only, no filled interior  interior(r<=5) ink=0, outer ink=40 (rim only)
+  PASS  U4c 1% = a small visible wedge  interior ink=8 of 81 possible
+  PASS  U4d 50% = half the interior (+-20%)  interior ink=46 vs half of 81 = 40
+  PASS  U4e 99% nearly full but one wedge short of 100%  gauge ink 173 px at 99% vs 177 px at 100% (interior 81/81 - the r<=5 interior is full at both, the missing 5 deg wedge shows in the rim)
+  PASS  U4f 100% = completely filled  outer ink=177 vs analytic disc=149, interior=81/81
+  PASS  U4g gauge ink increases 0<1<50<99<100  gauge ink [40, 51, 112, 173, 177] strictly increasing; interior [0, 8, 46, 81, 81] non-decreasing and strict over 0<1<50 (interior saturates at ~99% because the disc is only 7 px wide)
+  PASS  U4h gauges draw nothing outside their own quadrant  0 stray px []
+  PASS  U5 unavailable differs from a real 0% (pixels)  0% 40 px, unavailable 24 px, symmetric difference 40
+  PASS  U5b unavailable shows '--' where 0% showed a number  0% CPU='0'; stale CPU/RAM/GPU/VRAM=['--', '--', '--', '--']
+  PASS  U5c markers agree: 0% frame available, no-data frame not  ok flags 0%=[1, 1, 1, 1], no-data=[0, 0, 0, 0] (link 1 vs 0)
+  PASS  U6 system metrics survive STRATA_DOWN  screen 1 shows {'CPU': '42', 'RAM': '12.4/32', 'GPU': '38', 'VRAM': '6/8'} from a frame whose only flag is STRATA_DOWN
+  PASS  U6b Strata metrics render '--' while STRATA_DOWN  not '--': none; tag='STRATA'
+  PASS  U7a style 1 shows percentages  CPU='42' GPU='38' (37.5 rounds to 38)
+  PASS  U7b style 2 shows used/total for RAM and VRAM  '12.4/32' = 12.4 of 32.0 GiB for injected 12698/32768 MiB (12.40/32.0, decimal rung); '6/8' = 6.0 of 8.0 GiB for injected 6349/8192 MiB (6.20/8.0, integer rung); fit rungs {'CPU': ('full', 'plain', '38'), 'RAM': ('unit-dropped', 'plain', '37'), 'GPU': ('full', 'plain', '38'), 'VRAM': ('int', 'unit', '17')}
+  PASS  U7c CPU/GPU stay percentages in used/total mode  CPU='42' GPU='38'
+  PASS  U7d s2_style1 grid values  every expected value present
+  PASS  U7d s2_style2 grid values  every expected value present
+  PASS  U8 differential: only the CPU quadrant changed  15 px changed, 15 inside CPU, 0 outside []; values ['42', '43']
+  PASS  U9a UP walks 1->3->2->1 (previous, wraps) and DOWN walks next  start 1, observed [3, 2, 1, 2, 3, 1], expected [3, 2, 1, 2, 3, 1]
+  PASS  U9b one consumed action per tap (6 taps)  PING[2] advanced exactly +1 per tap
+  PASS  U9c LEFT/RIGHT switch screens, style preserved  view 1->2->1, style 1->1->1
+  PASS  U9d OK still emits REQ_SCAN, one action consumed  REQ_SCAN=True, PING[2] 16->17
+  PASS  U10 zero content redraws across a 12s idle window  UISTAT (54, 1, 1, 47, 800, 3368) -> (54, 1, 1, 47, 800, 3368) while 60 identical TELEM frames were on the wire; changed UiState fields inside the window: none
+  PASS  U12 canvas dump budget not exhausted  app reported 47/800 dumps used, worker stack high-water 3368 B
+  FAIL  U11 drawing thread free stack >= 1200 B (app-reported)  lowest watermark = 948 B free over 88 render-path probes (UISTACK) + 15 capture markers (SCRE); render thread(s) reported by the app: {'GuiSrv': 103}; worker UISTAT (54, 1, 1, 47, 800, 3368) -> (54, 1, 1, 47, 800, 3368)
+  PASS  U11b the rendering thread is firmware-sized, not app-sized  app-reported render thread 'GuiSrv' was given 2044 B by the firmware; application.fam asks for 4096 B, which sizes the app's own thread only - the draw callback ran on 'GuiSrv' at a 4 KiB app stack and at a 6 KiB one with the same 948 B watermark
+  PASS  U11c render-path stack margin >= 25% of that thread's stack  948 B free of the 2044 B the firmware gave 'GuiSrv' = 46% margin; firmware table also reports its own high-water min_free=948 B
+  PASS  U11d no thread ran closer than 12.5% of its own stack  thinnest margins [] across 26 threads in the firmware table
+raw diagnostic stream: 11806 lines -> artifacts/screens/ui_log.txt
+
+UI CAPTURE: 52/53 checks passed
+evidence written: c:\Dev\flipper\monitor\artifacts\screens\ui_capture.json
+merged into: c:\Dev\flipper\monitor\m5_ui.json

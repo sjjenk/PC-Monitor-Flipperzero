@@ -1,0 +1,25 @@
+Exception in thread Thread-3 (_pump):
+Traceback (most recent call last):
+  File "C:\Users\Samjj\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "C:\Users\Samjj\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Dev\flipper\monitor\tools\ui_capture.py", line 420, in _pump
+    self.link.send(g1.build_frame(g1.T_TELEM, telem_bytes(self.seq, self.scenario)))
+  File "C:\Dev\flipper\monitor\tools\m5_sink_test.py", line 153, in send
+    self.ser.write(data)
+  File "C:\Users\Samjj\AppData\Local\Programs\Python\Python312\Lib\site-packages\serial\serialwin32.py", line 325, in write
+    raise SerialTimeoutException('Write timeout')
+serial.serialutil.SerialTimeoutException: Write timeout
+Exception in thread Thread-1 (_pump):
+Traceback (most recent call last):
+  File "C:\Users\Samjj\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "C:\Users\Samjj\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Dev\flipper\monitor\tools\m5_sink_test.py", line 99, in _pump
+    chunk = self.ser.read(512)
+            ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Samjj\AppData\Local\Programs\Python\Python312\Lib\site-packages\serial\serialwin32.py", line 275, in read
+    raise SerialException("ClearCommError failed ({!r})".format(ctypes.WinError()))
+serial.serialutil.SerialException: ClearCommError failed (PermissionError(13, 'The device does not recognize the command.', None, 22))

@@ -1,0 +1,29 @@
+L1 enumeration: 2 Flipper CDC interface(s) visible
+  COM3       vid=0x0483 pid=0x5740 iface=None serial=FLIP_IR0TEG desc='USB Serial Device (COM3)'
+  COM4       vid=0x0483 pid=0x5740 iface=None serial=FLIP_IR0TEG desc='USB Serial Device (COM4)'
+    COM3       vid=0x0483 pid=0x5740 iface=None serial=FLIP_IR0TEG desc='USB Serial Device (COM3)' -> cli (rx 952B: b'\x1b[38;2;255;130;0m\r\n              _.-------.._   ')
+    COM4       vid=0x0483 pid=0x5740 iface=None serial=FLIP_IR0TEG desc='USB Serial Device (COM4)' -> monitor (rx 18B: b'\xf7P\x01\x01\x00\x00}\xf7P\x01\x05\x00\x04\x00\x03]\x8a\xd1')
+  monitor interface = COM4; CLI/qFlipper stays on the other one
+L2 handshake: echo=1 ping=1 -> ok
+  L3: 1000 frames ok,   4.1s, pings=1
+  L3: 2000 frames ok,   8.2s, pings=1
+  L3: 3000 frames ok,  12.2s, pings=1
+  L3: 4000 frames ok,  16.3s, pings=1
+  L3: 5000 frames ok,  20.4s, pings=1
+  L3: 6000 frames ok,  24.5s, pings=1
+  L3: 7000 frames ok,  28.5s, pings=1
+  L3: 8000 frames ok,  32.6s, pings=1
+  L3: 9000 frames ok,  36.7s, pings=1
+  L3: 10000 frames ok,  40.8s, pings=1
+L3 volume: sent=10000 mismatch_batches=0 time=40.8s (245 frames/s, 10.3 KiB/s) -> ok
+L5 hostile streams ...
+  L5 byte accounting: rx=313 expected=313 (echo=313, ping_frames=0, buffered=0) -> ok
+  L5 liveness after hostile input: +2 pings -> alive
+L4 passive direction ...
+  L4 unsolicited PING: 2 in 3.0s, payload sizes={4}, crc_errors_total=1 -> ok
+totals: rx_bytes=430375 echo_frames=10006 pings=5 crc_errors=1 parser_resyncs=55
+link CRC budget: 1 errors vs 1 injected -> ok
+L6 USB restore ...
+  L6 press BACK on the Flipper to exit the probe app (or run 'python tools/flipper_cli.py "loader close"'); waiting up to 180s for COM4 to disappear ...
+  L6 COM4 gone -> USB profile restored cleanly: ok
+G1 SUMMARY: 7/7 checks passed -> PASS

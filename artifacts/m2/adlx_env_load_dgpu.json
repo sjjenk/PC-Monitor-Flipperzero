@@ -1,0 +1,286 @@
+{
+  "probe": "adlx_feasibility",
+  "generated_utc": "2026-12-03T20:38:44Z",
+  "python": "3.12.10",
+  "pointer_bits": 64,
+  "dll": {
+    "path": "C:\\Windows\\System32\\amdadlx64.dll",
+    "size": 5237912,
+    "sha256": "cfbd18a36e905214fb3e31fd2b272ac0718c77fc2788c52eb90d5fcce23ac6ab",
+    "mtime": 1795006584
+  },
+  "load_library_handle": true,
+  "exports": {
+    "ADLXQueryFullVersion": true,
+    "ADLXQueryVersion": true,
+    "ADLXInitialize": true,
+    "ADLXInitialize2": true,
+    "ADLXTerminate": true
+  },
+  "runtime": {
+    "query_full_version_res": "ADLX_OK",
+    "full_version": 281496451547260,
+    "decoded": "1.5.0.124",
+    "version_string_res": "ADLX_OK",
+    "version_string": "1.5"
+  },
+  "init_call": "ADLXInitialize2(runtime version)",
+  "init_res": "ADLX_OK",
+  "system_interface": true,
+  "GetGPUs_res": "ADLX_OK",
+  "gpu_count": 2,
+  "gpus": [
+    {
+      "index": 0,
+      "Name": "AMD Radeon(TM) Graphics",
+      "VendorId": "1002",
+      "DeviceId": "164E",
+      "PNPString": "PCI\\VEN_1002&DEV_164E&SUBSYS_88771043&REV_C7\\4&1EBE6A9C&0&0041",
+      "gpu_type_enum": 1,
+      "total_vram_mb": 512,
+      "unique_id": 3584,
+      "is_target": false,
+      "is_rejected_igpu": true
+    },
+    {
+      "index": 1,
+      "Name": "AMD Radeon RX 9060 XT",
+      "VendorId": "1002",
+      "DeviceId": "7590",
+      "PNPString": "PCI\\VEN_1002&DEV_7590&SUBSYS_24291458&REV_C0\\6&16604BAA&0&00000009",
+      "gpu_type_enum": 2,
+      "total_vram_mb": 16304,
+      "unique_id": 768,
+      "is_target": true,
+      "is_rejected_igpu": false
+    }
+  ],
+  "GetPerformanceMonitoringServices_res": "ADLX_OK",
+  "capabilities": {
+    "GetSupportedGPUMetrics_res": "ADLX_OK",
+    "IsSupportedGPUUsage": {
+      "res": "ADLX_OK",
+      "supported": true
+    },
+    "IsSupportedGPUVRAM": {
+      "res": "ADLX_OK",
+      "supported": true
+    }
+  },
+  "sampling_interval_default": {
+    "res": "ADLX_OK",
+    "ms": 1000
+  },
+  "SetSamplingInterval_1000ms_res": "ADLX_OK",
+  "StartPerformanceMetricsTracking_res": "ADLX_OK",
+  "samples": [
+    {
+      "t": 0,
+      "gpu_use_pct": 0.0,
+      "vram_used_mb": 980,
+      "temp_c": 41.0,
+      "power_w": "ADLX_NOT_SUPPORTED",
+      "gpu_clock_mhz": 0,
+      "pdh": {
+        "dedicated_usage_mb": {
+          "luid_0x00000000_0x000159e1_phys_0": 980.7,
+          "luid_0x00000000_0x00017915_phys_0": 0.0,
+          "luid_0x00000000_0x00017955_phys_0": 221.4
+        },
+        "dedicated_total_mb": 1202.1,
+        "engine_util_pct_max": {
+          "pid_1628_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.44,
+          "pid_1628_luid_0x00000000_0x00017955_phys_0_eng_0_engtype_3d": 5.79,
+          "pid_16912_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.09,
+          "pid_4_luid_0x00000000_0x000159e1_phys_0_eng_3_engtype_copy": 2.13,
+          "pid_5932_luid_0x00000000_0x00017955_phys_0_eng_10_engtype_video codec 0": 6.54
+        }
+      }
+    },
+    {
+      "t": 1,
+      "gpu_use_pct": 5.0,
+      "vram_used_mb": 980,
+      "temp_c": 41.0,
+      "power_w": "ADLX_NOT_SUPPORTED",
+      "gpu_clock_mhz": 29,
+      "pdh": {
+        "dedicated_usage_mb": {
+          "luid_0x00000000_0x000159e1_phys_0": 980.7,
+          "luid_0x00000000_0x00017915_phys_0": 0.0,
+          "luid_0x00000000_0x00017955_phys_0": 221.4
+        },
+        "dedicated_total_mb": 1202.1,
+        "engine_util_pct_max": {
+          "pid_1628_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.47,
+          "pid_1628_luid_0x00000000_0x00017955_phys_0_eng_0_engtype_3d": 5.78,
+          "pid_16912_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.09,
+          "pid_4_luid_0x00000000_0x000159e1_phys_0_eng_3_engtype_copy": 2.15,
+          "pid_5932_luid_0x00000000_0x00017955_phys_0_eng_10_engtype_video codec 0": 6.52
+        }
+      }
+    },
+    {
+      "t": 2,
+      "gpu_use_pct": 5.0,
+      "vram_used_mb": 980,
+      "temp_c": 41.0,
+      "power_w": "ADLX_NOT_SUPPORTED",
+      "gpu_clock_mhz": 30,
+      "pdh": {
+        "dedicated_usage_mb": {
+          "luid_0x00000000_0x000159e1_phys_0": 980.7,
+          "luid_0x00000000_0x00017915_phys_0": 0.0,
+          "luid_0x00000000_0x00017955_phys_0": 221.4
+        },
+        "dedicated_total_mb": 1202.1,
+        "engine_util_pct_max": {
+          "pid_1628_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.48,
+          "pid_1628_luid_0x00000000_0x00017955_phys_0_eng_0_engtype_3d": 5.74,
+          "pid_16912_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.1,
+          "pid_4_luid_0x00000000_0x000159e1_phys_0_eng_3_engtype_copy": 2.22,
+          "pid_5932_luid_0x00000000_0x00017955_phys_0_eng_10_engtype_video codec 0": 6.5
+        }
+      }
+    },
+    {
+      "t": 3,
+      "gpu_use_pct": 5.0,
+      "vram_used_mb": 980,
+      "temp_c": 41.0,
+      "power_w": "ADLX_NOT_SUPPORTED",
+      "gpu_clock_mhz": 29,
+      "pdh": {
+        "dedicated_usage_mb": {
+          "luid_0x00000000_0x000159e1_phys_0": 980.7,
+          "luid_0x00000000_0x00017915_phys_0": 0.0,
+          "luid_0x00000000_0x00017955_phys_0": 221.4
+        },
+        "dedicated_total_mb": 1202.1,
+        "engine_util_pct_max": {
+          "pid_1628_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.45,
+          "pid_1628_luid_0x00000000_0x00017955_phys_0_eng_0_engtype_3d": 5.68,
+          "pid_16912_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.09,
+          "pid_4_luid_0x00000000_0x000159e1_phys_0_eng_3_engtype_copy": 2.12,
+          "pid_5932_luid_0x00000000_0x00017955_phys_0_eng_10_engtype_video codec 0": 6.52
+        }
+      }
+    },
+    {
+      "t": 4,
+      "gpu_use_pct": 5.0,
+      "vram_used_mb": 980,
+      "temp_c": 41.0,
+      "power_w": "ADLX_NOT_SUPPORTED",
+      "gpu_clock_mhz": 29,
+      "pdh": {
+        "dedicated_usage_mb": {
+          "luid_0x00000000_0x000159e1_phys_0": 980.7,
+          "luid_0x00000000_0x00017915_phys_0": 0.0,
+          "luid_0x00000000_0x00017955_phys_0": 221.4
+        },
+        "dedicated_total_mb": 1202.1,
+        "engine_util_pct_max": {
+          "pid_1628_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.46,
+          "pid_1628_luid_0x00000000_0x00017955_phys_0_eng_0_engtype_3d": 5.74,
+          "pid_16912_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.09,
+          "pid_4_luid_0x00000000_0x000159e1_phys_0_eng_3_engtype_copy": 2.11,
+          "pid_5932_luid_0x00000000_0x00017955_phys_0_eng_10_engtype_video codec 0": 6.53
+        }
+      }
+    },
+    {
+      "t": 5,
+      "gpu_use_pct": 5.0,
+      "vram_used_mb": 980,
+      "temp_c": 41.0,
+      "power_w": "ADLX_NOT_SUPPORTED",
+      "gpu_clock_mhz": 32,
+      "pdh": {
+        "dedicated_usage_mb": {
+          "luid_0x00000000_0x000159e1_phys_0": 980.7,
+          "luid_0x00000000_0x00017915_phys_0": 0.0,
+          "luid_0x00000000_0x00017955_phys_0": 221.4
+        },
+        "dedicated_total_mb": 1202.1,
+        "engine_util_pct_max": {
+          "pid_1628_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.47,
+          "pid_1628_luid_0x00000000_0x00017955_phys_0_eng_0_engtype_3d": 5.81,
+          "pid_16912_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.09,
+          "pid_4_luid_0x00000000_0x000159e1_phys_0_eng_3_engtype_copy": 2.11,
+          "pid_5932_luid_0x00000000_0x00017955_phys_0_eng_10_engtype_video codec 0": 6.52
+        }
+      }
+    },
+    {
+      "t": 6,
+      "gpu_use_pct": 5.0,
+      "vram_used_mb": 980,
+      "temp_c": 41.0,
+      "power_w": "ADLX_NOT_SUPPORTED",
+      "gpu_clock_mhz": 31,
+      "pdh": {
+        "dedicated_usage_mb": {
+          "luid_0x00000000_0x000159e1_phys_0": 980.7,
+          "luid_0x00000000_0x00017915_phys_0": 0.0,
+          "luid_0x00000000_0x00017955_phys_0": 221.4
+        },
+        "dedicated_total_mb": 1202.1,
+        "engine_util_pct_max": {
+          "pid_1628_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.5,
+          "pid_1628_luid_0x00000000_0x00017955_phys_0_eng_0_engtype_3d": 5.99,
+          "pid_16912_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.09,
+          "pid_4_luid_0x00000000_0x000159e1_phys_0_eng_3_engtype_copy": 2.22,
+          "pid_5932_luid_0x00000000_0x00017955_phys_0_eng_10_engtype_video codec 0": 6.76
+        }
+      }
+    },
+    {
+      "t": 7,
+      "gpu_use_pct": 5.0,
+      "vram_used_mb": 980,
+      "temp_c": 41.0,
+      "power_w": "ADLX_NOT_SUPPORTED",
+      "gpu_clock_mhz": 33,
+      "pdh": {
+        "dedicated_usage_mb": {
+          "luid_0x00000000_0x000159e1_phys_0": 980.7,
+          "luid_0x00000000_0x00017915_phys_0": 0.0,
+          "luid_0x00000000_0x00017955_phys_0": 221.4
+        },
+        "dedicated_total_mb": 1202.1,
+        "engine_util_pct_max": {
+          "pid_1628_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.45,
+          "pid_1628_luid_0x00000000_0x00017955_phys_0_eng_0_engtype_3d": 5.75,
+          "pid_16912_luid_0x00000000_0x000159e1_phys_0_eng_0_engtype_3d": 0.09,
+          "pid_4_luid_0x00000000_0x000159e1_phys_0_eng_3_engtype_copy": 2.13,
+          "pid_5932_luid_0x00000000_0x00017955_phys_0_eng_10_engtype_video codec 0": 6.53
+        }
+      }
+    }
+  ],
+  "StopPerformanceMetricsTracking_res": "ADLX_OK",
+  "release_refcounts": {
+    "perfSvc": 1,
+    "targetGPU": 1
+  },
+  "terminate_res": "ADLX_OK",
+  "verdict": {
+    "adlx_initialised": true,
+    "target_gpu_found": true,
+    "target_identity": "PCI\\VEN_1002&DEV_7590&SUBSYS_24291458&REV_C0\\6&16604BAA&0&00000009",
+    "vram_total_mb_adlx": 16304,
+    "gpu_usage_samples_ok": 8,
+    "gpu_usage_range": [
+      0.0,
+      5.0
+    ],
+    "vram_used_samples_ok": 8,
+    "vram_used_range_mb": [
+      980,
+      980
+    ],
+    "feasible_for_m2_gpu_util": true,
+    "feasible_for_m2_vram": true
+  }
+}

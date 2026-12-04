@@ -1,0 +1,21 @@
+App(
+    appid="pc_monitor",
+    name="PC Monitor",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="pc_monitor_app",
+    # 4 KiB, and the number is measured rather than assumed. The M5b stack probe now names
+    # the thread it samples, and the draw callback is NOT on this thread: it runs on the
+    # firmware's own GuiSrv (2044 B stack, high-water 908 B free), which a .fap cannot size.
+    # This app's own thread (PC_Monitor in the firmware thread table) peaked at ~670 B used
+    # - 5472 B free of the 6140 B it was last given - while the worker (PcMonitorWorker,
+    # 4092 B) peaked at ~720 B used. An earlier 6 KiB here was justified by a 908 B watermark
+    # that belonged to GuiSrv, so it is reverted: 4 KiB leaves ~3.4 KiB free on a thread that
+    # only runs the view dispatcher and input handling.
+    # fbt/elfmanifest.py packs stack_size as a SIGNED int16, so this must stay < 32768
+    # (tools/fap_meta.py enforces it).
+    stack_size=4 * 1024,
+    fap_category="USB",
+    fap_version="0.1",
+    fap_author="Samjj",
+    fap_weburl="https://github.com/samjj/flipper-monitor",
+)

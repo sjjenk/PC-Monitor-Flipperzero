@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "checks": 7,
+  "total": 7,
+  "ports": [
+    "COM3       vid=0x0483 pid=0x5740 iface=None serial=FLIP_IR0TEG desc='USB Serial Device (COM3)'",
+    "COM4       vid=0x0483 pid=0x5740 iface=None serial=FLIP_IR0TEG desc='USB Serial Device (COM4)'"
+  ],
+  "frames": 10000,
+  "ts": "2026-12-02T18:34:08"
+}

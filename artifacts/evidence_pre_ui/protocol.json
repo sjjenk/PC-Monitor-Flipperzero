@@ -1,0 +1,92 @@
+{
+  "spec": "pcmon-link",
+  "version": 1,
+  "notes": [
+    "Canonical wire definition for the PC <-> Flipper monitor link.",
+    "Verified three independent ways by tools/fap_meta.py --check-proto:",
+    "  1. every applications_user/*/**/proto.h constant, TELEM_FIELD_LIST offset and",
+    "     _Static_assert literal matches this file;",
+    "  2. the two proto.h copies are byte-identical (sha256);",
+    "  3. tools/cdc_loopback_test.py's Python framing agrees with frame.overhead,",
+    "     frame.max_payload and the 36-byte TELEM payload it generates.",
+    "All multi-byte integers are big-endian. No struct casting on either side."
+  ],
+  "frame": {
+    "magic": [247, 80],
+    "version": 1,
+    "header_len": 6,
+    "crc_len": 1,
+    "overhead": 7,
+    "max_payload": 64,
+    "max_frame": 71,
+    "length_field": "u16 big-endian at offset 4, payload length only",
+    "frame_len": "payload_len + overhead",
+    "crc": {
+      "algo": "crc8",
+      "poly": "0x07",
+      "init": "0x00",
+      "xorout": "0x00",
+      "reflect": false,
+      "covers": "version + type + len + payload (bytes [2 .. 5+payload_len])"
+    }
+  },
+  "messages": [
+    { "type": 1, "name": "HELLO", "c_name": "ProtoTypeHello", "direction": "host->flipper", "payload_len": 0, "meaning": "link opened" },
+    { "type": 2, "name": "STATIC", "c_name": "ProtoTypeStatic", "direction": "host->flipper", "payload_len": 44, "meaning": "slow-changing info" },
+    { "type": 3, "name": "TELEM", "c_name": "ProtoTypeTelem", "direction": "host->flipper", "payload_len": 36, "meaning": "1 Hz telemetry" },
+    { "type": 4, "name": "REQ_SCAN", "c_name": "ProtoTypeReqScan", "direction": "flipper->host", "payload_len": 0, "meaning": "force disk rescan" },
+    { "type": 5, "name": "PING", "c_name": "ProtoTypePing", "direction": "either", "payload_len": 4, "meaning": "liveness" }
+  ],
+  "telem_payload_len": 36,
+  "telem_fields": [
+    { "name": "seq", "offset": 0, "size": 1 },
+    { "name": "cpu_x10", "offset": 1, "size": 2 },
+    { "name": "ram_used_mib", "offset": 3, "size": 2 },
+    { "name": "ram_total_mib", "offset": 5, "size": 2 },
+    { "name": "gpu_gfx_x10", "offset": 7, "size": 2 },
+    { "name": "gpu_memact_x10", "offset": 9, "size": 2 },
+    { "name": "gpu_temp_c16", "offset": 11, "size": 2 },
+    { "name": "vram_used_mib", "offset": 13, "size": 2 },
+    { "name": "vram_total_mib", "offset": 15, "size": 2 },
+    { "name": "strata_state", "offset": 17, "size": 1 },
+    { "name": "tok_s_x10", "offset": 18, "size": 2 },
+    { "name": "strata_ram_ws_mib", "offset": 20, "size": 2 },
+    { "name": "strata_ram_priv_mib", "offset": 22, "size": 2 },
+    { "name": "strata_gpu_x10", "offset": 24, "size": 2 },
+    { "name": "strata_vram_mib", "offset": 26, "size": 2 },
+    { "name": "strata_disk_100mib", "offset": 28, "size": 2 },
+    { "name": "strata_rd_kibs", "offset": 30, "size": 2 },
+    { "name": "strata_wr_kibs", "offset": 32, "size": 2 },
+    { "name": "src_flags", "offset": 34, "size": 2 }
+  ],
+  "static_payload_len": 44,
+  "static_layout_status": "size locked in M1, field layout finalised in M4",
+  "src_flags": [
+    { "bit": 0, "c_macro": "SRC_FLAG_GPU_PMLOG", "meaning": "gfx util from ADL2 PMLog ACTIVITY_GFX" },
+    { "bit": 1, "c_macro": "SRC_FLAG_GPU_MEMACT", "meaning": "ACTIVITY_MEM available (diagnostics only)" },
+    { "bit": 2, "c_macro": "SRC_FLAG_VRAM_ADL", "meaning": "VRAM from ADL2" },
+    { "bit": 3, "c_macro": "SRC_FLAG_VRAM_DXGI", "meaning": "VRAM from DXGI (cross-check)" },
+    { "bit": 4, "c_macro": "SRC_FLAG_VRAM_PDH", "meaning": "VRAM from PDH adapter counter" },
+    { "bit": 5, "c_macro": "SRC_FLAG_MMAP_IO_MASKED", "meaning": "Strata disk I/O excludes mmap faults" },
+    { "bit": 6, "c_macro": "SRC_FLAG_STRATA_DOWN", "meaning": "Strata not installed / not running" },
+    { "bit": 7, "c_macro": "SRC_FLAG_STRATA_NO_KEY", "meaning": "/metrics rejected our bearer key" }
+  ],
+  "ping_payload_len": 4,
+  "ping_payload_layouts": {
+    "status": "not yet unified - M4 must pick one; documented here so tests can rely on it",
+    "m1_cdc_probe": "[0..3] u32 furi tick, big-endian",
+    "m5_pc_monitor": "[0] active view id (1 link / 2 data) | [1] bit0 DTR, bit1 dual-CDC active, bit2 a valid host frame was received | [2] low byte of the input-event counter seen by the view callback | [3] last input event type + 1 (0 none, 1 press, 2 release, 3 repeat)"
+  },
+  "seq_rules": {
+    "width": 8,
+    "wrap": "255 -> 0",
+    "gap_math": "delta = (uint8_t)(now - last); 0 duplicate, 1 in order, >1 lost (delta-1)",
+    "staleness": "time-based only, never seq"
+  },
+  "asserts": {
+    "telem_payload_len": 36,
+    "telem_frame_len": 43,
+    "overhead": 7,
+    "static_frame_len": 51
+  }
+}

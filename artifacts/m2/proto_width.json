@@ -1,0 +1,756 @@
+{
+  "device": {
+    "elapsed_s": 16.9,
+    "gates": [
+      {
+        "detail": "3 PING samples, no_data set in all: [1, 1, 1]",
+        "name": "D1 placeholder must NOT open the gate (control)",
+        "ok": true
+      },
+      {
+        "detail": "gate opened 0.875 after first 0x0140 frame; no_data sequence=[0, 0, 0]",
+        "name": "D2 bit 8 (high byte, offset 34) reaches the device and opens the gate",
+        "ok": true
+      },
+      {
+        "detail": "no_data sequence=[0, 0, 0]",
+        "name": "D3 bits 9..13 also land (flags 0x3F40 keeps the gate open)",
+        "ok": true
+      },
+      {
+        "detail": "quiet 4.5 s, final no_data=1",
+        "name": "D4 staleness closes the gate again (proof the toggle came from the flags)",
+        "ok": true
+      },
+      {
+        "detail": "9 PING samples with bit2 set",
+        "name": "D5 device counted our frames as CRC-valid (PING bit2 host_seen)",
+        "ok": true
+      },
+      {
+        "detail": "xor = 0x01 at payload offset 34, zero elsewhere",
+        "name": "D6 the two frames differ in exactly one byte: offset 34",
+        "ok": true
+      },
+      {
+        "detail": "3 device TELEM frames, all metrics zero, flags exactly 0x0040",
+        "name": "D7 installed build still emits the exact M5 placeholder (live C3 re-check)",
+        "ok": true
+      }
+    ],
+    "phases": {
+      "all_m2_bits": {
+        "pings": [
+          {
+            "b0": 1,
+            "b1": 55,
+            "host_seen": true,
+            "no_data": false,
+            "style": 3,
+            "t": 166269.14
+          },
+          {
+            "b0": 1,
+            "b1": 55,
+            "host_seen": true,
+            "no_data": false,
+            "style": 3,
+            "t": 166270.062
+          },
+          {
+            "b0": 1,
+            "b1": 55,
+            "host_seen": true,
+            "no_data": false,
+            "style": 3,
+            "t": 166271.125
+          }
+        ],
+        "sent": 15,
+        "sent_log": [
+          {
+            "flags": "0x3F40",
+            "payload_hex": "1f0000000000000000000000000000000000000000000000000000000000000000003f40",
+            "seq": 31
+          },
+          {
+            "flags": "0x3F40",
+            "payload_hex": "200000000000000000000000000000000000000000000000000000000000000000003f40",
+            "seq": 32
+          },
+          {
+            "flags": "0x3F40",
+            "payload_hex": "210000000000000000000000000000000000000000000000000000000000000000003f40",
+            "seq": 33
+          },
+          {
+            "flags": "0x3F40",
+            "payload_hex": "220000000000000000000000000000000000000000000000000000000000000000003f40",
+            "seq": 34
+          }
+        ]
+      },
+      "bit8_high_byte": {
+        "pings": [
+          {
+            "b0": 1,
+            "b1": 55,
+            "host_seen": true,
+            "no_data": false,
+            "style": 3,
+            "t": 166266.062
+          },
+          {
+            "b0": 1,
+            "b1": 55,
+            "host_seen": true,
+            "no_data": false,
+            "style": 3,
+            "t": 166267.14
+          },
+          {
+            "b0": 1,
+            "b1": 55,
+            "host_seen": true,
+            "no_data": false,
+            "style": 3,
+            "t": 166268.093
+          }
+        ],
+        "sent": 15,
+        "sent_log": [
+          {
+            "flags": "0x0140",
+            "payload_hex": "100000000000000000000000000000000000000000000000000000000000000000000140",
+            "seq": 16
+          },
+          {
+            "flags": "0x0140",
+            "payload_hex": "110000000000000000000000000000000000000000000000000000000000000000000140",
+            "seq": 17
+          },
+          {
+            "flags": "0x0140",
+            "payload_hex": "120000000000000000000000000000000000000000000000000000000000000000000140",
+            "seq": 18
+          },
+          {
+            "flags": "0x0140",
+            "payload_hex": "130000000000000000000000000000000000000000000000000000000000000000000140",
+            "seq": 19
+          }
+        ]
+      },
+      "placeholder_control": {
+        "pings": [
+          {
+            "b0": 1,
+            "b1": 63,
+            "host_seen": true,
+            "no_data": true,
+            "style": 3,
+            "t": 166263.125
+          },
+          {
+            "b0": 1,
+            "b1": 63,
+            "host_seen": true,
+            "no_data": true,
+            "style": 3,
+            "t": 166264.078
+          },
+          {
+            "b0": 1,
+            "b1": 63,
+            "host_seen": true,
+            "no_data": true,
+            "style": 3,
+            "t": 166265.125
+          }
+        ],
+        "sent": 15,
+        "sent_log": [
+          {
+            "flags": "0x0040",
+            "payload_hex": "010000000000000000000000000000000000000000000000000000000000000000000040",
+            "seq": 1
+          },
+          {
+            "flags": "0x0040",
+            "payload_hex": "020000000000000000000000000000000000000000000000000000000000000000000040",
+            "seq": 2
+          },
+          {
+            "flags": "0x0040",
+            "payload_hex": "030000000000000000000000000000000000000000000000000000000000000000000040",
+            "seq": 3
+          },
+          {
+            "flags": "0x0040",
+            "payload_hex": "040000000000000000000000000000000000000000000000000000000000000000000040",
+            "seq": 4
+          }
+        ]
+      },
+      "quiet_staleness": {
+        "pings": [
+          {
+            "b0": 1,
+            "b1": 55,
+            "host_seen": true,
+            "no_data": false,
+            "style": 3,
+            "t": 166272.093
+          },
+          {
+            "b0": 1,
+            "b1": 55,
+            "host_seen": true,
+            "no_data": false,
+            "style": 3,
+            "t": 166273.14
+          },
+          {
+            "b0": 1,
+            "b1": 55,
+            "host_seen": true,
+            "no_data": false,
+            "style": 3,
+            "t": 166274.156
+          },
+          {
+            "b0": 1,
+            "b1": 63,
+            "host_seen": true,
+            "no_data": true,
+            "style": 3,
+            "t": 166275.171
+          }
+        ],
+        "sent": 0
+      }
+    },
+    "port": "COM4",
+    "ports_seen": [
+      "COM3",
+      "COM4"
+    ],
+    "precondition": {
+      "baseline_no_data_all_set": true,
+      "device_telem_frames": 3,
+      "ok": true,
+      "ping_samples": [
+        "0x3f",
+        "0x3f",
+        "0x3f",
+        "0x3f"
+      ],
+      "placeholder_violations": [],
+      "style_bits_seen": [
+        3
+      ]
+    },
+    "status": "ran"
+  },
+  "failed": [],
+  "field": {
+    "byte_order": "big-endian (high byte at offset 34)",
+    "fits_bits_8_to_13": true,
+    "header_declared": "X(src_flags, 34, 2)",
+    "model_type": "uint16_t",
+    "name": "src_flags",
+    "offset": 34,
+    "wire_size": 2
+  },
+  "findings": {
+    "firmware_decodes_fields": [
+      "cpu_x10",
+      "gpu_gfx_x10",
+      "ram_total_mib",
+      "ram_used_mib",
+      "seq",
+      "src_flags",
+      "strata_gpu_x10",
+      "strata_ram_ws_mib",
+      "strata_rd_kibs",
+      "strata_state",
+      "strata_vram_mib",
+      "strata_wr_kibs",
+      "tok_s_x10",
+      "vram_total_mib",
+      "vram_used_mib"
+    ],
+    "firmware_transport_only_fields": [
+      "gpu_memact_x10",
+      "gpu_temp_c16",
+      "strata_disk_100mib",
+      "strata_ram_priv_mib"
+    ],
+    "g1_fuzz_src_flags_declared_range": 255,
+    "g1_fuzz_src_flags_max_observed": 253,
+    "header_src_flags_macros": {
+      "SRC_FLAG_GPU_MEMACT": 1,
+      "SRC_FLAG_GPU_PMLOG": 0,
+      "SRC_FLAG_MMAP_IO_MASKED": 5,
+      "SRC_FLAG_STRATA_DOWN": 6,
+      "SRC_FLAG_STRATA_NO_KEY": 7,
+      "SRC_FLAG_VRAM_ADL": 2,
+      "SRC_FLAG_VRAM_DXGI": 3,
+      "SRC_FLAG_VRAM_PDH": 4
+    },
+    "injector_ok_flags": "0x9",
+    "injector_strata_state_default": 1,
+    "layout_table": [
+      {
+        "field": "seq",
+        "fw_decodes_it": true,
+        "header_offset": 0,
+        "header_size": 1,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 0,
+        "spec_size": 1
+      },
+      {
+        "field": "cpu_x10",
+        "fw_decodes_it": true,
+        "header_offset": 1,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 1,
+        "spec_size": 2
+      },
+      {
+        "field": "ram_used_mib",
+        "fw_decodes_it": true,
+        "header_offset": 3,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 3,
+        "spec_size": 2
+      },
+      {
+        "field": "ram_total_mib",
+        "fw_decodes_it": true,
+        "header_offset": 5,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 5,
+        "spec_size": 2
+      },
+      {
+        "field": "gpu_gfx_x10",
+        "fw_decodes_it": true,
+        "header_offset": 7,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 7,
+        "spec_size": 2
+      },
+      {
+        "field": "gpu_memact_x10",
+        "fw_decodes_it": false,
+        "header_offset": 9,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 9,
+        "spec_size": 2
+      },
+      {
+        "field": "gpu_temp_c16",
+        "fw_decodes_it": false,
+        "header_offset": 11,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 11,
+        "spec_size": 2
+      },
+      {
+        "field": "vram_used_mib",
+        "fw_decodes_it": true,
+        "header_offset": 13,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 13,
+        "spec_size": 2
+      },
+      {
+        "field": "vram_total_mib",
+        "fw_decodes_it": true,
+        "header_offset": 15,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 15,
+        "spec_size": 2
+      },
+      {
+        "field": "strata_state",
+        "fw_decodes_it": true,
+        "header_offset": 17,
+        "header_size": 1,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 17,
+        "spec_size": 1
+      },
+      {
+        "field": "tok_s_x10",
+        "fw_decodes_it": true,
+        "header_offset": 18,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 18,
+        "spec_size": 2
+      },
+      {
+        "field": "strata_ram_ws_mib",
+        "fw_decodes_it": true,
+        "header_offset": 20,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 20,
+        "spec_size": 2
+      },
+      {
+        "field": "strata_ram_priv_mib",
+        "fw_decodes_it": false,
+        "header_offset": 22,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 22,
+        "spec_size": 2
+      },
+      {
+        "field": "strata_gpu_x10",
+        "fw_decodes_it": true,
+        "header_offset": 24,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 24,
+        "spec_size": 2
+      },
+      {
+        "field": "strata_vram_mib",
+        "fw_decodes_it": true,
+        "header_offset": 26,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 26,
+        "spec_size": 2
+      },
+      {
+        "field": "strata_disk_100mib",
+        "fw_decodes_it": false,
+        "header_offset": 28,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 28,
+        "spec_size": 2
+      },
+      {
+        "field": "strata_rd_kibs",
+        "fw_decodes_it": true,
+        "header_offset": 30,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 30,
+        "spec_size": 2
+      },
+      {
+        "field": "strata_wr_kibs",
+        "fw_decodes_it": true,
+        "header_offset": 32,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 32,
+        "spec_size": 2
+      },
+      {
+        "field": "src_flags",
+        "fw_decodes_it": true,
+        "header_offset": 34,
+        "header_size": 2,
+        "host_packs_it": true,
+        "ok": true,
+        "spec_offset": 34,
+        "spec_size": 2
+      }
+    ]
+  },
+  "gates": [
+    {
+      "detail": "spec size = 2",
+      "name": "W1a src_flags is 2 bytes",
+      "ok": true
+    },
+    {
+      "detail": "last field = src_flags",
+      "name": "W1b src_flags is the last TELEM field",
+      "ok": true
+    },
+    {
+      "detail": "34 + 2 == 36",
+      "name": "W1c src_flags ends the payload exactly",
+      "ok": true
+    },
+    {
+      "detail": "cursor ends at 36, 19 fields",
+      "name": "W1d no gaps/overlaps, u16 fields aligned",
+      "ok": true
+    },
+    {
+      "detail": "sum=36 spec=36 assert=36",
+      "name": "W1e payload length agrees with the field table",
+      "ok": true
+    },
+    {
+      "detail": "overhead=7 max_payload=64 max_frame=71",
+      "name": "W1f frame overhead/limits self-consistent",
+      "ok": true
+    },
+    {
+      "detail": "'u16 big-endian at offset 4, payload length only'",
+      "name": "W1g length field is declared u16 big-endian",
+      "ok": true
+    },
+    {
+      "detail": "crc8 poly=0x07 covers=version + type + len + payload (bytes [2 .. 5+payload_len])",
+      "name": "W1h CRC covers version+type+len+payload",
+      "ok": true
+    },
+    {
+      "detail": "spec bits in use = [0, 1, 2, 3, 4, 5, 6, 7]",
+      "name": "W1i src_flags bit space: bits 8..13 are free in v1",
+      "ok": true
+    },
+    {
+      "detail": "highest M2 bit = 13 -> 0x2000 of field max 0xFFFF",
+      "name": "W1j 1<<13 still fits the u16 field",
+      "ok": true
+    },
+    {
+      "detail": "0 problems, 2 copies byte-identical",
+      "name": "W2a both proto.h copies conform to the spec and are identical",
+      "ok": true
+    },
+    {
+      "detail": "X(src_flags, 34, 2)",
+      "name": "W2b header TELEM table declares src_flags as (34, 2)",
+      "ok": true
+    },
+    {
+      "detail": "probe copy agrees",
+      "name": "W2c both header copies declare the same src_flags entry",
+      "ok": true
+    },
+    {
+      "detail": "36 / 43 / 7 / 51 asserted in the header",
+      "name": "W2d header compile-time size asserts present",
+      "ok": true
+    },
+    {
+      "detail": "8 flags, highest bit 7 (SRC_FLAG_STRATA_NO_KEY)",
+      "name": "W2e header defines only bits 0..7, so 8..13 are unclaimed",
+      "ok": true
+    },
+    {
+      "detail": "PROTO_OFF_<name> enum is generated from TELEM_FIELD_LIST",
+      "name": "W3a decode offsets come from the frozen X-macro, not literals",
+      "ok": true
+    },
+    {
+      "detail": "_Static_assert(PROTO_OFF_src_flags + 2u == TELEM_PAYLOAD_LEN, \"src_flags must end TELEM\")",
+      "name": "W3b compile-time proof that src_flags is 2 bytes and last",
+      "ok": true
+    },
+    {
+      "detail": "MonitorModel.src_flags : uint16_t",
+      "name": "W3c model field is uint16_t, never uint8_t",
+      "ok": true
+    },
+    {
+      "detail": "app->st.src_flags = be16(p, PROTO_OFF_src_flags)",
+      "name": "W3d inbound decode reads src_flags as a 16-bit big-endian pair",
+      "ok": true
+    },
+    {
+      "detail": "be16(): (p[off] << 8) | p[off+1]",
+      "name": "W3e be16() really is big-endian (high byte first)",
+      "ok": true
+    },
+    {
+      "detail": "emit_telem writes offset 34 = high, 35 = low",
+      "name": "W3f outbound encode splits the 16 bits high-then-low",
+      "ok": true
+    },
+    {
+      "detail": "no 8-bit narrowing on the flag parameter",
+      "name": "W3g availability helpers take the full uint16_t flags",
+      "ok": true
+    },
+    {
+      "detail": "flags == SRC_FLAG_STRATA_DOWN (exact 16-bit compare)",
+      "name": "W3h placeholder test compares the full 16-bit value",
+      "ok": true
+    },
+    {
+      "detail": "found none (the two (uint8_t) casts in emit_telem are the BE byte split)",
+      "name": "W3i no truncating cast on the decoded flags anywhere",
+      "ok": true
+    },
+    {
+      "detail": "plen >= 36 -> a longer TELEM still decodes the first 36 bytes (forward compatible)",
+      "name": "W3j inbound length guard is >= not ==, so extra trailing bytes are tolerated",
+      "ok": true
+    },
+    {
+      "detail": "RX_RING_SIZE=512 >= 3 x 43 B",
+      "name": "W3k rx ring has headroom for the 43-byte inbound frame",
+      "ok": true
+    },
+    {
+      "detail": "system_pct_avail / system_ratio_avail signatures match the transcription above",
+      "name": "W3l system availability rules transcribed for the model decoder",
+      "ok": true
+    },
+    {
+      "detail": "23 vectors incl. 0x0100/0x3F00/0xFFFF, errors=[]",
+      "name": "W4a round-trip preserved every 16-bit vector",
+      "ok": true
+    },
+    {
+      "detail": "offset 34 = flags >> 8, offset 35 = flags & 0xFF",
+      "name": "W4b high byte sits at offset 34 and low byte at 35 (big-endian)",
+      "ok": true
+    },
+    {
+      "detail": "little-endian reinterpretation would change the value, so BE is pinned by W3e/W3f",
+      "name": "W4c byte order is load-bearing (LE read differs for asymmetric values)",
+      "ok": true
+    },
+    {
+      "detail": "failures=[]",
+      "name": "W4d 500 random 16-bit flag values survive CRC + decode",
+      "ok": true
+    },
+    {
+      "detail": "cdc_loopback_test.telem_payload fuzzes src_flags 0..255; observed max 0xFD over 200 samples -> bits 8..15 were never on the wire before this audit",
+      "name": "W4e GAP CLOSED: accepted G1 fuzz never set bits 8..15",
+      "ok": true
+    },
+    {
+      "detail": "35 B -> model decoder returns None",
+      "name": "W4f a 35-byte TELEM is rejected by the firmware rule (plen >= 36)",
+      "ok": true
+    },
+    {
+      "detail": "extra trailing bytes ignored by the >= guard: a v1 device keeps parsing new fields",
+      "name": "W4g a 38-byte TELEM still decodes the first 36 bytes (forward compat)",
+      "ok": true
+    },
+    {
+      "detail": "corrupt high/low flag byte is a CRC error, the frame is not applied",
+      "name": "W4h a single flipped payload bit fails CRC (never half-parsed)",
+      "ok": true
+    },
+    {
+      "detail": "19 fields checked, mismatches=[]",
+      "name": "W5a layout agrees across spec / header / host packer for all 19 fields",
+      "ok": true
+    },
+    {
+      "detail": "{\"field\": \"src_flags\", \"spec_offset\": 34, \"spec_size\": 2, \"header_offset\": 34, \"header_size\": 2, \"fw_decodes_it\": true, \"host_packs_it\": true, \"ok\": true}",
+      "name": "W5b src_flags row specifically",
+      "ok": true
+    },
+    {
+      "detail": "15/19 decoded; transport-only (never read by the app) = ['gpu_memact_x10', 'gpu_temp_c16', 'strata_disk_100mib', 'strata_ram_priv_mib']",
+      "name": "W5c every field M2 will display is decoded by the firmware today",
+      "ok": true
+    },
+    {
+      "detail": "len=36 equal=True differing_offsets=[] flags 0x3F49",
+      "name": "W6a M5b injector packer == audit packer for a high-byte flag",
+      "ok": true
+    },
+    {
+      "detail": "ui_capture.telem_bytes writes (val >> 8) at offset 34",
+      "name": "W6b M5b injector never narrowed the flag field",
+      "ok": true
+    },
+    {
+      "detail": "accepted M5b stimulus flags = 0x9 (bits 0..7 only), so re-running those gates exercises the legacy availability path unchanged",
+      "name": "W6d M5b scenarios only ever set low-byte flags -> legacy path, no M2 bits",
+      "ok": true
+    },
+    {
+      "detail": "len=36",
+      "name": "W6c G1 harness payload is the same 36-byte layout",
+      "ok": true
+    },
+    {
+      "detail": "3 PING samples, no_data set in all: [1, 1, 1]",
+      "name": "D1 placeholder must NOT open the gate (control)",
+      "ok": true
+    },
+    {
+      "detail": "gate opened 0.875 after first 0x0140 frame; no_data sequence=[0, 0, 0]",
+      "name": "D2 bit 8 (high byte, offset 34) reaches the device and opens the gate",
+      "ok": true
+    },
+    {
+      "detail": "no_data sequence=[0, 0, 0]",
+      "name": "D3 bits 9..13 also land (flags 0x3F40 keeps the gate open)",
+      "ok": true
+    },
+    {
+      "detail": "quiet 4.5 s, final no_data=1",
+      "name": "D4 staleness closes the gate again (proof the toggle came from the flags)",
+      "ok": true
+    },
+    {
+      "detail": "9 PING samples with bit2 set",
+      "name": "D5 device counted our frames as CRC-valid (PING bit2 host_seen)",
+      "ok": true
+    },
+    {
+      "detail": "xor = 0x01 at payload offset 34, zero elsewhere",
+      "name": "D6 the two frames differ in exactly one byte: offset 34",
+      "ok": true
+    },
+    {
+      "detail": "3 device TELEM frames, all metrics zero, flags exactly 0x0040",
+      "name": "D7 installed build still emits the exact M5 placeholder (live C3 re-check)",
+      "ok": true
+    }
+  ],
+  "generated_utc": "2026-12-03T18:33:53Z",
+  "passed": 49,
+  "proposed_bits": {
+    "SRC_M2_CPU_PRESENT": 8,
+    "SRC_M2_GPU_ADLX": 12,
+    "SRC_M2_GPU_PRESENT": 10,
+    "SRC_M2_RAM_PRESENT": 9,
+    "SRC_M2_VRAM_ADLX": 13,
+    "SRC_M2_VRAM_PRESENT": 11
+  },
+  "purpose": "M2 amendment 1: verify src_flags width, serialisation, deserialisation, endianness and round-trip before any bit 8..13 use",
+  "total": 49,
+  "verdict": true
+}

@@ -1,0 +1,11 @@
+App(
+    appid="cdc_probe",
+    name="PC Link Probe",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="cdc_probe_app",
+    stack_size=2 * 1024,
+    fap_category="GPIO",
+    fap_version="1.0",
+    fap_author="Samjj",
+    fap_weburl="https://github.com/samjj/flipper-monitor",
+)

@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "name": "T1 wedge table bounded (5 deg, +-64)",
+      "ok": true,
+      "detail": "72 entries, max |sin64|=64, max |cos64|=64"
+    },
+    {
+      "name": "T2 wedge counts 0/1/50/99 -> 0 spokes at 0%, 50% exact half",
+      "ok": true,
+      "detail": "spokes for 0,1,50,99 = [0, 2, 36, 71] (0 = outline only, 2 = visible floor, 36 = exactly half of 72)"
+    },
+    {
+      "name": "T3 99% does not close the circle",
+      "ok": true,
+      "detail": "99% -> 71 of 72 wedges"
+    },
+    {
+      "name": "T4 pct->wedge monotonic for every 0..100",
+      "ok": true,
+      "detail": "0..100 all non-decreasing"
+    },
+    {
+      "name": "T5 a complete dump parses; a stream-cut fragment is dropped",
+      "ok": true,
+      "detail": "whole -> [1] rows=64; cut -> [3] (dump 2 tail + orphan SCRE rejected)"
+    },
+    {
+      "name": "T6 raster decode: raw chunks -> pixels at the measured u8g2 offsets",
+      "ok": true,
+      "detail": "1024 lit, expected 1024; first diffs []"
+    },
+    {
+      "name": "T7 UITXT pairs with the frame it precedes, not the next one",
+      "ok": true,
+      "detail": "dump 7 CPU='47' (marker cpu=470), dump 8 CPU='48' (marker cpu=480)"
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "captures": {},
+  "artifacts": [
+    "diff_a.txt",
+    "diff_b.txt",
+    "pie_0.txt",
+    "pie_1.txt",
+    "pie_100.txt",
+    "pie_50.txt",
+    "pie_99.txt",
+    "s1_no_data.txt",
+    "s1_strata_down.txt",
+    "s1_style1.txt",
+    "s1_style2.txt",
+    "s1_style3.txt",
+    "s2_strata_down.txt",
+    "s2_style1.txt",
+    "s2_style2.txt",
+    "ui_log.txt"
+  ],
+  "limits": "Pixels plus the app's own claims. No glyph OCR: string-level proof comes from the SCRM state signature, the differential capture and the ASCII dumps in artifacts/screens/, which are meant to be read by a human. 'Looks right' is not claimed here."
+}

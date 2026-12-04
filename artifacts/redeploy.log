@@ -1,0 +1,6 @@
+app running at start: False
+app running after exit: False
+  copy: ['<100%, chunk  3 of  3 @ 80.12 kb/s'] 
+copy ok: True
+  started: ["(port closed during command: ClearCommError failed (PermissionError(13, 'The device does not recognize the command.', None, 22)))"]
+app running after start: True

@@ -1,0 +1,134 @@
+{
+  "checks": [
+    {
+      "name": "F0 frozen G1 evidence intact",
+      "ok": true,
+      "detail": "all 4 hashes match"
+    },
+    {
+      "name": "C0 parser parity with G1 harness",
+      "ok": true,
+      "detail": "40 vs 40 frames, residual 0B"
+    },
+    {
+      "name": "C1 dual CDC: monitor + CLI both identified",
+      "ok": true,
+      "detail": "monitor=COM4 cli=COM3"
+    },
+    {
+      "name": "C1b monitor streams unprompted, CLI alive",
+      "ok": true,
+      "detail": "first=PING cli=True"
+    },
+    {
+      "name": "C2 HELLO -> STATIC(44B) + PING(4B)",
+      "ok": true,
+      "detail": "static=True ping=True"
+    },
+    {
+      "name": "C3 passive sink: 1 Hz TELEM, seq clean, 0 CRC",
+      "ok": true,
+      "detail": "30 TELEM in 30s, mean 1011ms, max 1078ms, gaps 0, dups 0, lost 0, crc_err 0, payload_invariant_fail 0"
+    },
+    {
+      "name": "C4 LEFT/RIGHT switch views (PING[0] 1<->2)",
+      "ok": true,
+      "detail": "start view=1 -> right=True -> left=True"
+    },
+    {
+      "name": "C5 OK -> REQ_SCAN on the wire",
+      "ok": true,
+      "detail": "reqscan=True"
+    },
+    {
+      "name": "C6 hostile RX: stream intact, app alive, no echo",
+      "ok": true,
+      "detail": "gaps 0, lost 0, dups 0, device_crc_err 0, echoes 0, still_answers_HELLO True"
+    },
+    {
+      "name": "C8 UP/DOWN cycle styles 1..3 and wrap at both ends",
+      "ok": true,
+      "detail": "start 3, observed [1, 2, 3, 2, 1, 3], expected [1, 2, 3, 2, 1, 3]"
+    },
+    {
+      "name": "C9 no inbound TELEM -> unavailable bit set in every PING",
+      "ok": true,
+      "detail": "3/3 PING flagged, flags=['0x3f', '0x3f', '0x3f']"
+    },
+    {
+      "name": "C10 one tap consumes exactly one action (PING[2])",
+      "ok": true,
+      "detail": "single taps [('ok', 1), ('left', 1)], press+long+release delta 1"
+    },
+    {
+      "name": "C7 BACK exits: monitor if gone, CLI ok, no reboot",
+      "ok": true,
+      "detail": "monitor_gone=True after 1s, cli_ok=True, uptime 4534->4810"
+    }
+  ],
+  "passed": 13,
+  "total": 13,
+  "evidence": {
+    "uptime_before": 4534,
+    "passive": {
+      "telem": 30,
+      "mean_ms": 1011,
+      "max_ms": 1078,
+      "gaps": 0,
+      "dups": 0,
+      "lost": 0,
+      "crc_errors": 0,
+      "placeholder_failures": [],
+      "echoes": 0
+    },
+    "hostile": {
+      "gaps": 0,
+      "lost": 0,
+      "dups": 0,
+      "bad_rx": 0,
+      "echoes": 0,
+      "base_seq": 67
+    },
+    "style_cycle": {
+      "start": 3,
+      "observed": [
+        1,
+        2,
+        3,
+        2,
+        1,
+        3
+      ],
+      "want": [
+        1,
+        2,
+        3,
+        2,
+        1,
+        3
+      ]
+    },
+    "no_data_pings": [
+      "0x3f",
+      "0x3f",
+      "0x3f"
+    ],
+    "action_deltas": {
+      "taps": [
+        [
+          "ok",
+          1
+        ],
+        [
+          "left",
+          1
+        ]
+      ],
+      "press_long_release": 1
+    },
+    "uptime_after": 4810,
+    "ports_after_exit": [
+      "COM3"
+    ]
+  }
+}

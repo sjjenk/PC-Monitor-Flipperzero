@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "name": "T1 wedge table bounded (5 deg, +-64)",
+      "ok": true,
+      "detail": "72 entries, max |sin64|=64, max |cos64|=64"
+    },
+    {
+      "name": "T2 wedge counts 0/1/50/99 -> increasing, 50% exact half",
+      "ok": true,
+      "detail": "steps for 0,1,50,99 = [2, 2, 36, 71] (2 = visible floor, 36 = exactly half of 72)"
+    },
+    {
+      "name": "T3 99% does not close the circle",
+      "ok": true,
+      "detail": "99% -> 71 of 72 wedges"
+    },
+    {
+      "name": "T4 pct->wedge monotonic for every 0..100",
+      "ok": true,
+      "detail": "0..100 all non-decreasing"
+    },
+    {
+      "name": "U0a layout macros readable from pc_monitor.c",
+      "ok": true,
+      "detail": "26 defines parsed"
+    },
+    {
+      "name": "U1 canvas dump readable over the CLI log stream",
+      "ok": false,
+      "detail": "first complete dump id=None"
+    }
+  ],
+  "passed": 5,
+  "total": 6,
+  "captures": {},
+  "artifacts": [],
+  "limits": "Pixels plus the app's own claims. No glyph OCR: string-level proof comes from the SCRM state signature, the differential capture and the ASCII dumps in artifacts/screens/, which are meant to be read by a human. 'Looks right' is not claimed here."
+}

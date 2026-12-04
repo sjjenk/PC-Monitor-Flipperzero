@@ -1,0 +1,82 @@
+{
+  "checks": [
+    {
+      "name": "F0 frozen G1 evidence intact",
+      "ok": true,
+      "detail": "all 4 hashes match"
+    },
+    {
+      "name": "C0 parser parity with G1 harness",
+      "ok": true,
+      "detail": "40 vs 40 frames, residual 0B"
+    },
+    {
+      "name": "C1 dual CDC: monitor + CLI both identified",
+      "ok": true,
+      "detail": "monitor=COM4 cli=COM3"
+    },
+    {
+      "name": "C1b monitor streams unprompted, CLI alive",
+      "ok": true,
+      "detail": "first=TELEM cli=True"
+    },
+    {
+      "name": "C2 HELLO -> STATIC(44B) + PING(4B)",
+      "ok": true,
+      "detail": "static=True ping=True"
+    },
+    {
+      "name": "C3 passive sink: 1 Hz TELEM, seq clean, 0 CRC",
+      "ok": true,
+      "detail": "30 TELEM in 30s, mean 1003ms, max 1094ms, gaps 0, dups 0, lost 0, crc_err 0, payload_invariant_fail 0"
+    },
+    {
+      "name": "C4 LEFT/RIGHT switch views (PING[0] 1<->2)",
+      "ok": true,
+      "detail": "start view=1 -> right=True -> left=True"
+    },
+    {
+      "name": "C5 OK -> REQ_SCAN on the wire",
+      "ok": true,
+      "detail": "reqscan=True"
+    },
+    {
+      "name": "C6 hostile RX: stream intact, app alive, no echo",
+      "ok": true,
+      "detail": "gaps 0, lost 0, dups 0, device_crc_err 0, echoes 0, still_answers_HELLO True"
+    },
+    {
+      "name": "C7 BACK exits: monitor if gone, CLI ok, no reboot",
+      "ok": true,
+      "detail": "monitor_gone=True after 1s, cli_ok=True, uptime 585->709"
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "evidence": {
+    "uptime_before": 585,
+    "passive": {
+      "telem": 30,
+      "mean_ms": 1003,
+      "max_ms": 1094,
+      "gaps": 0,
+      "dups": 0,
+      "lost": 0,
+      "crc_errors": 0,
+      "placeholder_failures": [],
+      "echoes": 0
+    },
+    "hostile": {
+      "gaps": 0,
+      "lost": 0,
+      "dups": 0,
+      "bad_rx": 0,
+      "echoes": 0,
+      "base_seq": 105
+    },
+    "uptime_after": 709,
+    "ports_after_exit": [
+      "COM3"
+    ]
+  }
+}
